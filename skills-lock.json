@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "animejs": {
+      "source": "BowTiedSwan/animejs-skills",
+      "commit": "cf2bed8d6654a6cfd02d3ff11b74ff3a7a7631e2",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "56edf4fadbc9cb8e1d530d6887273e9905af415a190637150eb5a9132f6cca00"
+    },
+    "modern-web-guidance": {
+      "source": "GoogleChrome/modern-web-guidance",
+      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "sourceType": "github",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002"
+    },
+    "shadcn-vue": {
+      "source": "unovue/shadcn-vue",
+      "commit": "eba11c3b87259a46826c6372bb794ef7fcc98127",
+      "sourceType": "github",
+      "skillPath": "skills/shadcn-vue/SKILL.md",
+      "computedHash": "a5a9b576670e98117b103e966dccb833386d4a616cd7e42d338ea8fa7c3f32fe"
+    },
+    "vueuse-functions": {
+      "source": "vueuse/skills",
+      "commit": "1d68392e1c11b29cfbe95bb116e49889f260eb00",
+      "sourceType": "github",
+      "skillPath": "skills/vueuse-functions/SKILL.md",
+      "computedHash": "b7bae7036f6c72cdd2c0ccd6ad569725c76cf15e7e6bf4bccbfe9f6ea09f373a"
+    }
+  }
+}
