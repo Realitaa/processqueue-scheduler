@@ -101,27 +101,23 @@ Provide a concise summary containing:
 
 ### Project Structure
 
-Follow the conventional Vue project structure while organizing scheduling-related functionality by feature.
-
-Suggested structure:
+Use this project structure as the organizational guide:
 
 ```text
 src/
 ├── assets/
 ├── components/
 │   ├── ui/
-│   └── ...
+│   ├── layout/
+│   ├── playground/
+│   ├── configuration/
+│   ├── education/
+│   └── settings/
+├── algorithms/
+├── data/
 ├── composables/
-├── features/
-│   └── scheduler/
-│       ├── algorithms/
-│       ├── components/
-│       ├── composables/
-│       ├── data/
-│       ├── types/
-│       └── utils/
-├── layouts/
 ├── locales/
+├── layouts/
 ├── pages/
 ├── router/
 ├── services/
@@ -131,9 +127,13 @@ src/
 └── main.ts
 ```
 
-This is a structural guideline, not a requirement to create every directory immediately.
+Directory responsibilities:
 
-Use `src/types/` for types shared across multiple features. Keep feature-specific types close to their respective implementations.
+- `src/components/` contains presentational Vue components grouped by UI purpose. Keep reusable primitives in `ui/`; place shell, playground, configuration, education, and settings components in their matching subdirectories. Components should delegate domain behavior to composables or domain modules.
+- `src/algorithms/` contains scheduling algorithm implementations and domain calculations only. Keep this code independent of Vue, UI components, and visualization libraries.
+- `src/data/` contains algorithm metadata, application constants, and representative/mock fixtures. Metadata describes algorithms; mock fixtures demonstrate UI. Neither belongs in algorithm implementation modules.
+
+Use `src/composables/` for reusable Vue stateful logic, `src/types/` for shared application types, and `src/utils/` for framework-independent helpers. The structure is a guide; create directories as needed, not preemptively.
 
 ### Vue
 
