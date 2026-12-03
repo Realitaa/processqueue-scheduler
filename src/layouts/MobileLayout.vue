@@ -1,0 +1,222 @@
+<script setup lang="ts">
+import type { PlaybackSpeed } from '@/composables/useSimulationPlayback'
+import type {
+  AlgorithmId,
+  InputMode,
+  ProcessRow,
+  SimulationStatus,
+  SimulationStep,
+  TimelineSegment,
+} from '@/types/scheduler'
+import { PanelTopOpen } from '@lucide/vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
+import { animate } from 'animejs'
+import { useI18n } from 'vue-i18n'
+import { nextTick, ref } from 'vue'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import MobileHeader from '@/components/layout/MobileHeader.vue'
+import ConfigurationPanel from '@/components/configuration/ConfigurationPanel.vue'
+import EducationalContent from '@/components/education/EducationalContent.vue'
+import SimulationPlayground from '@/components/playground/SimulationPlayground.vue'
+import { cn } from '@/utils/cn'
+
+defineProps<{
+  algorithmId: AlgorithmId
+  inputMode: InputMode
+  processCount: number
+  processes: ProcessRow[]
+  timeQuantum: number
+  canAddProcess: boolean
+  canRemoveProcess: boolean
+  status: SimulationStatus
+  step: SimulationStep
+  segments: TimelineSegment[]
+  activeSegmentIndex: number
+  speed: PlaybackSpeed
+  isPlaying: boolean
+  canGoPrevious: boolean
+  canGoNext: boolean
+}>()
+
+const emit = defineEmits<{
+  (event: 'update:algorithmId', value: AlgorithmId): void
+  (event: 'update:inputMode', value: InputMode): void
+  (event: 'update:processCount', value: number): void
+  (event: 'update:timeQuantum', value: number): void
+  (event: 'addProcess'): void
+  (event: 'removeProcess', id: string): void
+  (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'openSettings'): void
+  (event: 'toggle'): void
+  (event: 'reset'): void
+  (event: 'previous'): void
+  (event: 'next'): void
+  (event: 'update:speed', value: PlaybackSpeed): void
+}>()
+
+const { t } = useI18n()
+const reducedMotion = usePreferredReducedMotion()
+
+const playgroundVisible = ref(true)
+const playgroundRef = ref<HTMLDivElement | null>(null)
+const animating = ref(false)
+
+function hidePlayground() {
+  const element = playgroundRef.value
+
+  if (!element || animating.value) {
+    return
+  }
+
+  if (reducedMotion.value === 'reduce') {
+    playgroundVisible.value = false
+    return
+  }
+
+  animating.value = true
+  element.style.overflow = 'hidden'
+
+  animate(element, {
+    height: [element.offsetHeight, 0],
+    paddingTop: [8, 0],
+    paddingBottom: [12, 0],
+    opacity: [1, 0],
+    translateY: [0, -16],
+    duration: 260,
+    ease: 'inOutQuad',
+    onComplete: () => {
+      playgroundVisible.value = false
+    },
+  })
+}
+
+async function showPlayground() {
+  if (!playgroundVisible.value) {
+    playgroundVisible.value = true
+    await nextTick()
+  }
+
+  const element = playgroundRef.value
+
+  if (!element) {
+    return
+  }
+
+  if (reducedMotion.value === 'reduce') {
+    return
+  }
+
+  const targetHeight = element.offsetHeight
+
+  animating.value = true
+  element.style.overflow = 'hidden'
+
+  animate(element, {
+    height: [0, targetHeight],
+    paddingTop: [0, 8],
+    paddingBottom: [0, 12],
+    opacity: [0, 1],
+    translateY: [-16, 0],
+    duration: 300,
+    ease: 'outQuad',
+    onComplete: () => {
+      element.style.removeProperty('height')
+      element.style.removeProperty('padding-top')
+      element.style.removeProperty('padding-bottom')
+      element.style.removeProperty('opacity')
+      element.style.removeProperty('transform')
+      element.style.removeProperty('overflow')
+      animating.value = false
+    },
+  })
+}
+
+function onRestore() {
+  void showPlayground()
+}
+
+const sectionCardClass = cn(
+  'bg-card text-card-foreground ring-foreground/10 rounded-2xl p-4 ring-1',
+)
+</script>
+
+<template>
+  <div class="bg-background min-h-dvh">
+    <div class="bg-background/95 supports-backdrop-filter:backdrop-blur sticky top-0 z-30">
+      <MobileHeader @open-settings="emit('openSettings')" />
+
+      <div
+        v-if="playgroundVisible"
+        ref="playgroundRef"
+        class="h-[min(30rem,calc(100dvh-4rem))] min-h-0 px-3 pt-2 pb-3"
+      >
+        <SimulationPlayground
+          :status="status"
+          :step="step"
+          :segments="segments"
+          :active-segment-index="activeSegmentIndex"
+          :speed="speed"
+          :is-playing="isPlaying"
+          :can-go-previous="canGoPrevious"
+          :can-go-next="canGoNext"
+          show-hide-control
+          @toggle="emit('toggle')"
+          @reset="emit('reset')"
+          @previous="emit('previous')"
+          @next="emit('next')"
+          @update:speed="emit('update:speed', $event)"
+          @hide="hidePlayground"
+        />
+      </div>
+
+      <div v-if="!playgroundVisible" class="border-border border-b px-4 py-1.5">
+        <p class="text-muted-foreground truncate text-xs">
+          {{ t('playground.states.' + status) }} · {{ t('playground.currentTime') }}
+          {{ step.time }}
+        </p>
+      </div>
+    </div>
+
+    <main class="flex flex-col gap-4 px-3 pt-4 pb-16">
+      <section :class="sectionCardClass">
+        <ConfigurationPanel
+          :algorithm-id="algorithmId"
+          :input-mode="inputMode"
+          :process-count="processCount"
+          :processes="processes"
+          :time-quantum="timeQuantum"
+          :can-add-process="canAddProcess"
+          :can-remove-process="canRemoveProcess"
+          @update:algorithm-id="emit('update:algorithmId', $event)"
+          @update:input-mode="emit('update:inputMode', $event)"
+          @update:process-count="emit('update:processCount', $event)"
+          @update:time-quantum="emit('update:timeQuantum', $event)"
+          @add-process="emit('addProcess')"
+          @remove-process="emit('removeProcess', $event)"
+          @update-process="(id, patch) => emit('updateProcess', id, patch)"
+        />
+      </section>
+
+      <section :class="cn(sectionCardClass, 'mx-1 flex flex-col gap-6')">
+        <EducationalContent :algorithm-id="algorithmId" />
+      </section>
+    </main>
+
+    <div v-if="!playgroundVisible" class="fixed top-16 right-4 z-40">
+      <Tooltip>
+        <TooltipTrigger as-child>
+          <Button
+            size="icon-lg"
+            class="shadow-lg"
+            :aria-label="t('playground.show')"
+            @click="onRestore"
+          >
+            <PanelTopOpen />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>{{ t('playground.show') }}</TooltipContent>
+      </Tooltip>
+    </div>
+  </div>
+</template>

@@ -1,7 +1,7 @@
-@import "@fontsource-variable/outfit";
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn-vue/tailwind.css";
+@import '@fontsource-variable/outfit';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-vue/tailwind.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -30,6 +30,10 @@
   --chart-3: oklch(0.586 0.253 17.585);
   --chart-4: oklch(0.514 0.222 16.935);
   --chart-5: oklch(0.455 0.188 13.697);
+  --success: oklch(0.51 0.12 154.5);
+  --success-foreground: oklch(0.985 0.012 154.5);
+  --success-soft: oklch(0.972 0.026 154.5);
+  --destructive-soft: oklch(0.97 0.019 22);
   --radius: 0.875rem;
   --sidebar: oklch(0.986 0.002 67.8);
   --sidebar-foreground: oklch(0.147 0.004 49.3);
@@ -66,6 +70,10 @@
   --chart-3: oklch(0.586 0.253 17.585);
   --chart-4: oklch(0.514 0.222 16.935);
   --chart-5: oklch(0.455 0.188 13.697);
+  --success: oklch(0.72 0.13 154.5);
+  --success-foreground: oklch(0.2 0.03 154.5);
+  --success-soft: oklch(0.26 0.03 154.5);
+  --destructive-soft: oklch(0.26 0.03 22);
   --sidebar: oklch(0.21 0.006 285.885);
   --sidebar-foreground: oklch(0.986 0.002 67.8);
   --sidebar-primary: oklch(0.645 0.246 16.439);
@@ -93,6 +101,10 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

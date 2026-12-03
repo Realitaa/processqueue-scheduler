@@ -1,0 +1,126 @@
+<script setup lang="ts">
+import type { PlaybackSpeed } from '@/composables/useSimulationPlayback'
+import type {
+  AlgorithmId,
+  InputMode,
+  ProcessRow,
+  SimulationStatus,
+  SimulationStep,
+  TimelineSegment,
+} from '@/types/scheduler'
+import SidebarPanel from '@/components/layout/SidebarPanel.vue'
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import EducationalContent from '@/components/education/EducationalContent.vue'
+import SimulationPlayground from '@/components/playground/SimulationPlayground.vue'
+
+defineProps<{
+  algorithmId: AlgorithmId
+  inputMode: InputMode
+  processCount: number
+  processes: ProcessRow[]
+  timeQuantum: number
+  canAddProcess: boolean
+  canRemoveProcess: boolean
+  status: SimulationStatus
+  step: SimulationStep
+  segments: TimelineSegment[]
+  activeSegmentIndex: number
+  speed: PlaybackSpeed
+  isPlaying: boolean
+  canGoPrevious: boolean
+  canGoNext: boolean
+}>()
+
+const emit = defineEmits<{
+  (event: 'update:algorithmId', value: AlgorithmId): void
+  (event: 'update:inputMode', value: InputMode): void
+  (event: 'update:processCount', value: number): void
+  (event: 'update:timeQuantum', value: number): void
+  (event: 'addProcess'): void
+  (event: 'removeProcess', id: string): void
+  (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'openSettings'): void
+  (event: 'toggle'): void
+  (event: 'reset'): void
+  (event: 'previous'): void
+  (event: 'next'): void
+  (event: 'update:speed', value: PlaybackSpeed): void
+}>()
+
+const SIDEBAR_MIN = 280
+const SIDEBAR_MAX = 520
+const SIDEBAR_DEFAULT = 384
+</script>
+
+<template>
+  <div class="bg-background flex h-dvh w-full overflow-hidden">
+    <ResizablePanelGroup direction="horizontal" class="h-full">
+      <ResizablePanel class="min-w-0">
+        <ResizablePanelGroup direction="vertical" class="h-full">
+          <ResizablePanel :default-size="35" :min-size="5" :max-size="95" class="min-h-0">
+            <div class="h-full min-h-0 p-4">
+              <SimulationPlayground
+                class="h-full min-h-0"
+                :status="status"
+                :step="step"
+                :segments="segments"
+                :active-segment-index="activeSegmentIndex"
+                :speed="speed"
+                :is-playing="isPlaying"
+                :can-go-previous="canGoPrevious"
+                :can-go-next="canGoNext"
+                @toggle="emit('toggle')"
+                @reset="emit('reset')"
+                @previous="emit('previous')"
+                @next="emit('next')"
+                @update:speed="emit('update:speed', $event)"
+              />
+            </div>
+          </ResizablePanel>
+
+          <ResizableHandle with-handle />
+
+          <ResizablePanel :default-size="65" class="min-h-0">
+            <ScrollArea class="h-full">
+              <div class="mx-2 px-4 pt-5 pb-12">
+                <EducationalContent :algorithm-id="algorithmId" />
+              </div>
+            </ScrollArea>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </ResizablePanel>
+
+      <ResizableHandle with-handle />
+
+      <ResizablePanel
+        :default-size="SIDEBAR_DEFAULT"
+        :min-size="SIDEBAR_MIN"
+        :max-size="SIDEBAR_MAX"
+        size-unit="px"
+        class="min-w-0"
+      >
+        <SidebarPanel
+          :algorithm-id="algorithmId"
+          :input-mode="inputMode"
+          :process-count="processCount"
+          :processes="processes"
+          :time-quantum="timeQuantum"
+          :can-add-process="canAddProcess"
+          :can-remove-process="canRemoveProcess"
+          @update:algorithm-id="emit('update:algorithmId', $event)"
+          @update:input-mode="emit('update:inputMode', $event)"
+          @update:process-count="emit('update:processCount', $event)"
+          @update:time-quantum="emit('update:timeQuantum', $event)"
+          @add-process="emit('addProcess')"
+          @remove-process="emit('removeProcess', $event)"
+          @update-process="
+            (id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>) =>
+              emit('updateProcess', id, patch)
+          "
+          @open-settings="emit('openSettings')"
+        />
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  </div>
+</template>
