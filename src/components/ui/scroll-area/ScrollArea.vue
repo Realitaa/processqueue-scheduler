@@ -6,7 +6,15 @@ import { cn } from 'cn'
 import { ScrollAreaCorner, ScrollAreaRoot, ScrollAreaViewport } from 'reka-ui'
 import ScrollBar from './ScrollBar.vue'
 
-const props = defineProps<ScrollAreaRootProps & { class?: HTMLAttributes['class'] }>()
+const props = withDefaults(
+  defineProps<
+    ScrollAreaRootProps & {
+      class?: HTMLAttributes['class']
+      scrollbarOrientation?: 'vertical' | 'horizontal'
+    }
+  >(),
+  { scrollbarOrientation: 'vertical' },
+)
 
 const delegatedProps = reactiveOmit(props, 'class')
 </script>
@@ -23,7 +31,7 @@ const delegatedProps = reactiveOmit(props, 'class')
     >
       <slot />
     </ScrollAreaViewport>
-    <ScrollBar />
+    <ScrollBar :orientation="props.scrollbarOrientation" />
     <ScrollAreaCorner />
   </ScrollAreaRoot>
 </template>

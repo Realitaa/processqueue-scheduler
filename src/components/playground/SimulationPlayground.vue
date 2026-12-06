@@ -92,7 +92,7 @@ const statusVariant = computed(() => {
     </header>
 
     <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1 sm:p-2">
-      <div class="mx-auto w-full max-w-4xl">
+      <div class="mx-auto w-full">
         <GanttChartHost
           ref="host"
           :steps="props.steps"
