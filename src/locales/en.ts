@@ -72,9 +72,7 @@ export default {
     description: 'Timeline preview and playback controls.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Gantt chart rendering arrives in the next stage.',
-    chartHint: 'Arrivals above the timeline wait in the queue.',
     chartReady: 'Your timeline is ready',
-    chartError: 'The simulation could not be loaded. Please reset and try again.',
     arrival: 'arrival',
     scenario: {
       arrival: '{label} arrives at {time}ms.',

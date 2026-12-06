@@ -434,7 +434,7 @@ Scenario sequence example (P1 AT=0 BT=3, P2 AT=0 BT=2, P3 AT=6 BT=3, P4 AT=8 BT=
 
 Each step shows a localized scenario sentence in the Scenario card in the educational content area (arrival, queued arrival, dispatch, burst, idle, completed), replacing the generic algorithm scenario text while playback is in progress.
 
-Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region; the page itself must not overflow horizontally.
+Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region; the page itself must not overflow horizontally. The chart has no border or header text, is centered vertically and horizontally in the playground area, and whenever a new process appears or starts bursting the chart scrolls so that the newest segment is centered horizontally.
 
 #### Segment appearance
 
@@ -454,7 +454,7 @@ Both rows use the same compressed time axis: segment positions are proportional 
 
 - **Ready (step 0):** the chart shows the message "Your timeline is ready" until the first step runs.
 - **Invalid configuration:** no scenario is loaded; the chart stays empty and calculation results are empty.
-- **Load error:** if scenario execution fails, an inline error message appears under the chart and Reset remains available.
+- **Load error:** if scenario execution fails, playback stops and Reset remains available.
 
 #### Reactive recomputation
 

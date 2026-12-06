@@ -73,9 +73,7 @@ export default {
     description: 'Pratinjau timeline dan kontrol pemutaran.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Visualisasi Gantt Chart tersedia pada tahap berikutnya.',
-    chartHint: 'Kedatangan di atas timeline menunggu dalam antrian.',
     chartReady: 'Timeline siap',
-    chartError: 'Simulasi tidak dapat dimuat. Atur ulang lalu coba lagi.',
     arrival: 'kedatangan',
     scenario: {
       arrival: '{label} tiba pada {time}ms.',

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { computed, watch } from 'vue'
 import GanttSegmentBlock from './GanttSegment.vue'
 import GanttMarkerPin from './GanttMarker.vue'
 import { useGanttChart } from '@/composables/useGanttChart'
@@ -43,13 +44,51 @@ const {
 defineExpose(api)
 
 const { t } = useI18n()
+
+const focusCenterX = computed<number | null>(() => {
+  let bestCenter: number | null = null
+  let bestTime = -Infinity
+
+  for (const segment of [...segments.value, ...pending.value]) {
+    const position = layout.value.positions.get(segment.id)
+    if (!position) continue
+    if (segment.startTime >= bestTime) {
+      bestTime = segment.startTime
+      bestCenter = position.left + 32 + position.width / 2
+    }
+  }
+
+  for (const slot of slots.value) {
+    if (slot.positionTime > bestTime) {
+      bestTime = slot.positionTime
+      bestCenter = queueLeft(slot, layout.value.at) + queueWidth(slot, layout.value.at) / 2
+    }
+  }
+
+  return bestCenter
+})
+
+watch(focusCenterX, (center) => {
+  const scroller = root.value
+  if (center === null || !scroller || scroller.clientWidth === 0) return
+  const target = Math.max(0, center - scroller.clientWidth / 2)
+  if (Math.abs(scroller.scrollLeft - target) < 4) return
+  try {
+    scroller.scrollTo({
+      left: target,
+      behavior: props.animationDuration === 0 ? 'auto' : 'smooth',
+    })
+  } catch {
+    scroller.scrollLeft = target
+  }
+})
 </script>
 
 <template>
   <div
     ref="root"
     data-combined-chart
-    class="w-full overflow-x-auto rounded-xl border border-border bg-card"
+    class="w-full overflow-x-auto"
     :aria-label="t('playground.chartTitle')"
   >
     <div

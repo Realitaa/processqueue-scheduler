@@ -38,7 +38,6 @@ defineProps<{
   animationDuration: number
   queueAnimationDuration: number
   isBusy: boolean
-  chartError: unknown
   scenarioMessage: ScenarioMessage | null
   results: ProcessResult[]
   averages: { turnaroundTime: number; waitingTime: number; responseTime: number }
@@ -177,7 +176,6 @@ const sectionCardClass = cn(
           :animation-duration="animationDuration"
           :queue-animation-duration="queueAnimationDuration"
           :is-busy="isBusy"
-          :chart-error="chartError"
           :speed="speed"
           :is-playing="isPlaying"
           :can-go-previous="canGoPrevious"
