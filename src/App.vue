@@ -49,6 +49,7 @@ const averages = computed(
 )
 
 const isBusy = computed(() => playback.manager.status.value === 'busy')
+const hasChartError = computed(() => playback.loadError.value !== null)
 
 let loadSequence = 0
 
@@ -94,6 +95,7 @@ void getChart
       :step-index="playback.stepIndex.value"
       :animation-duration="playback.animationDuration.value"
       :queue-animation-duration="playback.queueAnimationDuration.value"
+      :has-error="hasChartError"
       :is-busy="isBusy"
       :scenario-message="playback.scenarioMessage.value"
       :results="results"
@@ -133,6 +135,7 @@ void getChart
       :step-index="playback.stepIndex.value"
       :animation-duration="playback.animationDuration.value"
       :queue-animation-duration="playback.queueAnimationDuration.value"
+      :has-error="hasChartError"
       :is-busy="isBusy"
       :scenario-message="playback.scenarioMessage.value"
       :results="results"

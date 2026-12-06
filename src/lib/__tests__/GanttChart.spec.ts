@@ -249,6 +249,18 @@ describe('unified GanttChart public API', () => {
     wrapper.unmount()
   })
 
+  it('shows logo empty state, ready text normally and error text when hasError', async () => {
+    const { wrapper } = fixture()
+    const empty = wrapper.get('[data-chart-empty-state]')
+    expect(empty.find('img').exists()).toBe(true)
+    expect(empty.text()).toContain('Playground Ready')
+    await wrapper.setProps({ hasError: true })
+    expect(wrapper.get('[data-chart-empty-state]').text()).toContain(
+      'Playground Error, Check your input',
+    )
+    wrapper.unmount()
+  })
+
   it('cancels queued operations on reset and leaves the chart usable', async () => {
     const { wrapper, chart } = fixture()
     const pending = chart.dropQueuedSegment(item('one', 'P1', 0))

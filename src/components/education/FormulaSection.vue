@@ -38,7 +38,7 @@ const formulas = [
   <section class="flex flex-col gap-3">
     <div class="flex flex-col gap-1">
       <h2 class="flex items-center gap-2 text-base font-medium">
-        <Calculator class="text-muted-foreground size-4" aria-hidden="true" />
+        <Calculator class="text-primary size-4" aria-hidden="true" />
         {{ t('educational.formulasTitle') }}
       </h2>
       <p class="text-muted-foreground text-sm">
@@ -47,7 +47,12 @@ const formulas = [
     </div>
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <Card v-for="formula in formulas" :key="formula.key" size="sm" class="gap-2 py-0">
+      <Card
+        v-for="formula in formulas"
+        :key="formula.key"
+        size="sm"
+        class="ring-primary/30 gap-2 py-0"
+      >
         <CardContent class="flex flex-col gap-2 px-4 py-3">
           <p class="text-sm font-medium">
             {{ t(`educational.formulas.${formula.key}`) }}

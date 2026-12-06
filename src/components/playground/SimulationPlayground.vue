@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import GanttChartHost from './GanttChartHost.vue'
 import PlaybackControls from './PlaybackControls.vue'
-import SimulationInfo from './SimulationInfo.vue'
 
 const props = defineProps<{
   isPlaying: boolean
@@ -26,6 +25,7 @@ const props = defineProps<{
   stepIndex: number
   animationDuration: number
   queueAnimationDuration: number
+  hasError?: boolean
   /** Shows the mobile-only hide control. */
   showHideControl?: boolean
 }>()
@@ -67,7 +67,7 @@ const statusVariant = computed(() => {
   <section class="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
     <header class="flex items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2">
-        <ChartGantt class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
+        <ChartGantt class="text-primary size-4 shrink-0" aria-hidden="true" />
         <h2 class="truncate text-sm font-medium">
           {{ t('playground.title') }}
         </h2>
@@ -91,34 +91,43 @@ const statusVariant = computed(() => {
       </Tooltip>
     </header>
 
-    <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1 sm:p-2">
+    <div
+      class="bg-primary/5 flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1 sm:p-2"
+    >
       <div class="mx-auto w-full">
         <GanttChartHost
           ref="host"
           :steps="props.steps"
           :step-index="props.stepIndex"
+          :has-error="props.hasError"
           :animation-duration="props.animationDuration"
           :queue-animation-duration="props.queueAnimationDuration"
         />
       </div>
     </div>
 
-    <footer class="bg-background/95 sticky bottom-0 z-10 shrink-0 border-t py-3 md:px-4">
-      <SimulationInfo :step="props.step">
-        <PlaybackControls
-          :is-playing="props.isPlaying"
-          :is-busy="props.isBusy"
-          :can-go-previous="props.canGoPrevious"
-          :can-go-next="props.canGoNext"
-          :speed="props.speed"
-          :completed="props.status === 'completed'"
-          @toggle="emit('toggle')"
-          @reset="emit('reset')"
-          @previous="emit('previous')"
-          @next="emit('next')"
-          @update:speed="emit('update:speed', $event)"
-        />
-      </SimulationInfo>
+    <footer
+      class="bg-background/95 border-primary/25 sticky bottom-0 z-10 shrink-0 border-t py-3 md:px-4"
+    >
+      <div class="flex justify-center px-2">
+        <div class="w-full max-w-6xl">
+          <PlaybackControls
+            :is-playing="props.isPlaying"
+            :is-busy="props.isBusy"
+            :can-go-previous="props.canGoPrevious"
+            :can-go-next="props.canGoNext"
+            :speed="props.speed"
+            :completed="props.status === 'completed'"
+            :step="props.step"
+            :animation-duration="props.animationDuration"
+            @toggle="emit('toggle')"
+            @reset="emit('reset')"
+            @previous="emit('previous')"
+            @next="emit('next')"
+            @update:speed="emit('update:speed', $event)"
+          />
+        </div>
+      </div>
     </footer>
   </section>
 </template>

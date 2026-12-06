@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n'
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -45,7 +44,7 @@ const averages = props.averages
   <section class="flex min-w-0 flex-col gap-2">
     <div class="flex flex-col gap-1">
       <h2 class="flex items-center gap-2 text-base font-medium">
-        <Table2 class="text-muted-foreground size-4" aria-hidden="true" />
+        <Table2 class="text-primary size-4" aria-hidden="true" />
         {{ t('educational.resultsTitle') }}
       </h2>
       <p class="text-muted-foreground text-sm">
@@ -53,7 +52,7 @@ const averages = props.averages
       </p>
     </div>
 
-    <div class="border-border min-w-0 overflow-hidden rounded-xl border">
+    <div class="border-primary/30 min-w-0 overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow class="hover:bg-transparent">
@@ -99,10 +98,6 @@ const averages = props.averages
             </TableCell>
           </TableRow>
         </TableFooter>
-
-        <TableCaption class="px-3 pb-3 text-left">
-          {{ t('educational.resultsPlaceholderNote') }}
-        </TableCaption>
       </Table>
     </div>
   </section>

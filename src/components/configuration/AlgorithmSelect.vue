@@ -49,7 +49,7 @@ function select(id: AlgorithmId) {
         variant="outline"
         role="combobox"
         :aria-expanded="open"
-        class="h-auto w-full justify-between px-3 py-2 text-left"
+        class="border-primary/30 bg-primary/3 hover:bg-primary/8 h-auto w-full justify-between px-3 py-2 text-left"
       >
         <span class="flex min-w-0 flex-col">
           <span class="truncate text-sm font-medium">{{ selected.shortName }}</span>

@@ -13,7 +13,7 @@ defineProps<{ marker: GanttMarker; left: number }>()
     :title="`${marker.type} at ${formatTime(marker.time)}`"
   >
     <div
-      class="rounded-md border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground shadow-sm"
+      class="rounded-md border border-primary/30 bg-card px-2 py-1 text-[11px] font-semibold text-foreground shadow-sm"
     >
       {{ marker.label || marker.type }}
       <span class="text-muted-foreground">· {{ formatTime(marker.time) }}</span>

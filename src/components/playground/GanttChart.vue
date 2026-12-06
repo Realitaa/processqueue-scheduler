@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useElementSize } from '@vueuse/core'
+import logoUrl from '@/assets/logo.svg'
 import GanttSegmentBlock from './GanttSegment.vue'
 import GanttMarkerPin from './GanttMarker.vue'
 import { useGanttChart } from '@/composables/useGanttChart'
@@ -11,8 +13,9 @@ const props = withDefaults(
     animationDuration?: number
     queueAnimationDuration?: number
     sharedWidth?: number
+    hasError?: boolean
   }>(),
-  { animationDuration: 1000, queueAnimationDuration: 450 },
+  { animationDuration: 1000, queueAnimationDuration: 450, hasError: false },
 )
 const {
   api,
@@ -126,6 +129,11 @@ watch(focusCenterX, (center) => {
   }
 })
 
+// Themed scrollbar only when the track actually overflows; otherwise Reka
+// would still paint an always-visible bar under a fitting chart.
+const { width: rootWidth } = useElementSize(root)
+const hasOverflow = computed(() => rootWidth.value > 0 && canvasWidth.value > rootWidth.value)
+
 onMounted(() => {
   const element = root.value
   if (!element) return
@@ -137,11 +145,16 @@ onBeforeUnmount(stopScrollFollow)
 </script>
 
 <template>
-  <div ref="root" class="w-full" data-combined-chart :aria-label="t('playground.chartTitle')">
+  <div
+    ref="root"
+    class="relative w-full"
+    data-combined-chart
+    :aria-label="t('playground.chartTitle')"
+  >
     <ScrollArea
       type="always"
       scrollbar-orientation="horizontal"
-      class="w-full"
+      :class="['w-full', !hasOverflow && '[&_[data-slot=scroll-area-scrollbar]]:hidden']"
       :style="{ height: `${canvasHeight}px` }"
     >
       <div
@@ -156,7 +169,7 @@ onBeforeUnmount(stopScrollFollow)
         >
           <div
             v-if="slots.length"
-            class="absolute top-9 right-8 left-8 border-b border-dashed border-border"
+            class="absolute top-9 right-8 left-8 border-b border-dashed border-primary/30"
           />
           <div
             v-for="slot in timeLabels"
@@ -169,7 +182,7 @@ onBeforeUnmount(stopScrollFollow)
             :style="{ left: `${queueLeft(slot, layout.at)}px` }"
           >
             <span>{{ formatTime(slot.positionTime) }}</span
-            ><span class="mt-1 h-2 w-px bg-border" />
+            ><span class="mt-1 h-2 w-px bg-primary/40" />
           </div>
           <div
             v-for="slot in slots"
@@ -204,44 +217,50 @@ onBeforeUnmount(stopScrollFollow)
           :style="{ top: `${displayedMainTop}px` }"
         >
           <div
-            v-if="!segments.length && !pending.length && !markers.length && !slots.length"
-            class="flex h-full items-center justify-center gap-2 text-center"
+            v-if="segments.length || pending.length || markers.length"
+            class="absolute right-8 bottom-[54px] left-8 border-b border-dashed border-primary/30"
+          />
+          <GanttSegmentBlock
+            v-for="segment in [...segments, ...pending]"
+            :key="segment.id"
+            :ref="(instance) => setBlockRef(segment.id, instance)"
+            :segment="segment"
+            :left="layout.positions.get(segment.id)!.left"
+            :width="layout.positions.get(segment.id)!.width"
+            :duration="animationDuration"
+          />
+          <GanttMarkerPin
+            v-for="marker in markers"
+            :key="marker.id"
+            :marker="marker"
+            :left="layout.at(marker.time)"
+          />
+          <div
+            v-for="time in boundaries"
+            :key="time"
+            :data-boundary-time="time"
+            class="absolute top-[145px] flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-medium text-muted-foreground"
+            :style="{ left: `${layout.at(time) + 32}px` }"
           >
-            <span class="text-sm font-medium text-foreground">{{
-              t('playground.chartReady')
-            }}</span>
+            <span class="h-2 w-px bg-primary/40" />{{ formatTime(time) }}
           </div>
-          <template v-else>
-            <div
-              class="absolute right-8 bottom-[54px] left-8 border-b border-dashed border-border"
-            />
-            <GanttSegmentBlock
-              v-for="segment in [...segments, ...pending]"
-              :key="segment.id"
-              :ref="(instance) => setBlockRef(segment.id, instance)"
-              :segment="segment"
-              :left="layout.positions.get(segment.id)!.left"
-              :width="layout.positions.get(segment.id)!.width"
-              :duration="animationDuration"
-            />
-            <GanttMarkerPin
-              v-for="marker in markers"
-              :key="marker.id"
-              :marker="marker"
-              :left="layout.at(marker.time)"
-            />
-            <div
-              v-for="time in boundaries"
-              :key="time"
-              :data-boundary-time="time"
-              class="absolute top-[145px] flex -translate-x-1/2 flex-col items-center gap-1 text-[11px] font-medium text-muted-foreground"
-              :style="{ left: `${layout.at(time) + 32}px` }"
-            >
-              <span class="h-2 w-px bg-border" />{{ formatTime(time) }}
-            </div>
-          </template>
         </div>
       </div>
     </ScrollArea>
+
+    <div
+      v-if="!segments.length && !pending.length && !markers.length && !slots.length"
+      data-chart-empty-state
+      class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-center"
+    >
+      <img :src="logoUrl" alt="" aria-hidden="true" class="size-16 object-contain" />
+      <p
+        class="text-sm font-medium"
+        :class="props.hasError ? 'text-destructive' : 'text-muted-foreground'"
+        :role="props.hasError ? 'alert' : undefined"
+      >
+        {{ props.hasError ? t('playground.chartErrorState') : t('playground.chartReady') }}
+      </p>
+    </div>
   </div>
 </template>

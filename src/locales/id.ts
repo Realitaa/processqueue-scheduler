@@ -73,7 +73,8 @@ export default {
     description: 'Pratinjau timeline dan kontrol pemutaran.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Visualisasi Gantt Chart tersedia pada tahap berikutnya.',
-    chartReady: 'Timeline siap',
+    chartReady: 'Playground Siap',
+    chartErrorState: 'Playground Error, Periksa input Anda',
     arrival: 'kedatangan',
     scenario: {
       arrival: '{label} tiba pada {time}ms.',
@@ -89,7 +90,6 @@ export default {
     emptyTitle: 'Belum ada simulasi',
     emptyDescription: 'Siapkan minimal {min} proses untuk memulai simulasi.',
     currentTime: 'Waktu saat ini',
-    cpuState: 'Status CPU',
 
     idle: 'Menganggur',
     none: '—',

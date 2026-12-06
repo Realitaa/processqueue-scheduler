@@ -34,7 +34,7 @@ const { t } = useI18n()
 <template>
   <aside
     data-slot="configuration-sidebar"
-    class="bg-sidebar text-sidebar-foreground flex h-full min-h-0 flex-col border-l"
+    class="bg-sidebar text-sidebar-foreground border-primary/30 flex h-full min-h-0 flex-col border-l"
   >
     <header class="flex shrink-0 items-center justify-between gap-3 px-5 py-4">
       <AppBrand />
@@ -44,11 +44,11 @@ const { t } = useI18n()
         :aria-label="t('header.settingsLabel')"
         @click="emit('openSettings')"
       >
-        <Settings />
+        <Settings class="text-primary" />
       </Button>
     </header>
 
-    <div class="bg-border h-px shrink-0" role="presentation" />
+    <div class="bg-primary/25 h-px shrink-0" role="presentation" />
 
     <ScrollArea class="min-h-0 flex-1">
       <div class="px-5 py-5">
