@@ -37,6 +37,7 @@ defineProps<{
   stepIndex: number
   animationDuration: number
   queueAnimationDuration: number
+  hasError?: boolean
   isBusy: boolean
   scenarioMessage: ScenarioMessage | null
   results: ProcessResult[]
@@ -152,9 +153,7 @@ function getChartFromPlayground(): GanttChartExpose | null {
 
 defineExpose({ getChart: getChartFromPlayground })
 
-const sectionCardClass = cn(
-  'bg-card text-card-foreground ring-foreground/10 rounded-2xl p-4 ring-1',
-)
+const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounded-2xl p-4 ring-1')
 </script>
 
 <template>
@@ -175,6 +174,7 @@ const sectionCardClass = cn(
           :step-index="stepIndex"
           :animation-duration="animationDuration"
           :queue-animation-duration="queueAnimationDuration"
+          :has-error="hasError"
           :is-busy="isBusy"
           :speed="speed"
           :is-playing="isPlaying"
@@ -190,7 +190,7 @@ const sectionCardClass = cn(
         />
       </div>
 
-      <div v-if="!playgroundVisible" class="border-border border-b px-4 py-1.5">
+      <div v-if="!playgroundVisible" class="border-primary/25 border-b px-4 py-1.5">
         <p class="text-muted-foreground truncate text-xs">
           {{ t('playground.states.' + status) }} · {{ t('playground.currentTime') }}
           {{ step.time }}

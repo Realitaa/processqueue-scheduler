@@ -76,7 +76,7 @@ function confirmReset() {
       <div class="flex flex-col gap-5">
         <section class="flex flex-col gap-3">
           <div class="flex items-start gap-2">
-            <Languages class="text-muted-foreground mt-0.5 size-4" aria-hidden="true" />
+            <Languages class="text-primary mt-0.5 size-4" aria-hidden="true" />
             <div class="flex flex-col gap-0.5">
               <h3 class="text-sm font-medium">
                 {{ t('settings.languageTitle') }}
@@ -110,7 +110,7 @@ function confirmReset() {
 
         <section class="flex flex-col gap-3">
           <div class="flex items-start gap-2">
-            <Database class="text-muted-foreground mt-0.5 size-4" aria-hidden="true" />
+            <Database class="text-primary mt-0.5 size-4" aria-hidden="true" />
             <div class="flex flex-col gap-0.5">
               <h3 class="text-sm font-medium">
                 {{ t('settings.dataTitle') }}
@@ -150,7 +150,7 @@ function confirmReset() {
 
         <section class="flex flex-col gap-2">
           <div class="flex items-start gap-2">
-            <Info class="text-muted-foreground mt-0.5 size-4" aria-hidden="true" />
+            <Info class="text-primary mt-0.5 size-4" aria-hidden="true" />
             <div class="flex flex-col gap-1">
               <h3 class="text-sm font-medium">
                 {{ t('settings.aboutTitle') }}

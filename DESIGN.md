@@ -255,6 +255,8 @@ The remaining main content area must adapt to the playground's height.
 
 The chart itself should use the available space without introducing unnecessary overflow.
 
+Both resize handles use the primary theme color: a translucent primary line at rest, stronger on hover, and solid primary while dragging, with the grip pill following the same states. The sidebar left border uses a primary-tinted border.
+
 ---
 
 ## 6. Application Navigation and Configuration
@@ -434,7 +436,7 @@ Scenario sequence example (P1 AT=0 BT=3, P2 AT=0 BT=2, P3 AT=6 BT=3, P4 AT=8 BT=
 
 Each step shows a localized scenario sentence in the Scenario card in the educational content area (arrival, queued arrival, dispatch, burst, idle, completed), replacing the generic algorithm scenario text while playback is in progress.
 
-Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region using the themed shadcn-vue `ScrollArea` horizontal scrollbar (no native browser scrollbar); the page itself must not overflow horizontally. On mobile viewports the whole chart is scaled down (minimum 45%) so segments remain readable without excessive scrolling. The chart has no border or header text, is centered vertically and horizontally in the playground area, and whenever a new process appears or starts bursting the chart glides so that the newest segment is centered horizontally. Centering is a continuous follow animation: it retargets from the current scroll position when layout changes mid-flight (for example queue-to-main promotion), so it never snaps or jumps. Manual scrolling (pointer, wheel, or scrollbar drag) immediately takes over from automatic centering. Motion respects `prefers-reduced-motion`: durations become zero and centering applies instantly.
+Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region using the themed shadcn-vue `ScrollArea` horizontal scrollbar (no native browser scrollbar); when the timeline fits, no scrollbar is shown. The page itself must not overflow horizontally. On mobile viewports the whole chart is scaled down (minimum 45%) so segments remain readable without excessive scrolling. The chart has no border or header text, is centered vertically and horizontally in the playground area, and whenever a new process appears or starts bursting the chart glides so that the newest segment is centered horizontally. Centering is a continuous follow animation: it retargets from the current scroll position when layout changes mid-flight (for example queue-to-main promotion), so it never snaps or jumps. Manual scrolling (pointer, wheel, or scrollbar drag) immediately takes over from automatic centering. Motion respects `prefers-reduced-motion`: durations become zero and centering applies instantly.
 
 #### Segment appearance
 
@@ -452,9 +454,9 @@ Both rows use the same compressed time axis: segment positions are proportional 
 
 #### Empty and error states
 
-- **Ready (step 0):** the chart shows the message "Your timeline is ready" until the first step runs.
-- **Invalid configuration:** no scenario is loaded; the chart stays empty and calculation results are empty.
-- **Load error:** if scenario execution fails, playback stops and Reset remains available.
+- **Ready (step 0):** the chart shows the application logo above the text "Playground Ready", horizontally and vertically centered, until the first step runs.
+- **Invalid configuration:** no scenario is loaded; the chart shows the same centered logo state and calculation results are empty.
+- **Load error:** if scenario execution fails, playback stops, Reset remains available, and the centered logo state switches to "Playground Error, Check your input" in the destructive color with alert semantics.
 
 #### Reactive recomputation
 
@@ -490,13 +492,17 @@ The controls should remain accessible without occupying excessive space.
 
 ### 8.3 Simulation Information
 
-Display only:
+The footer shows only:
 
-- Current Time (left).
-- CPU State (right).
-- Simulation controls (center, desktop) / below the information (mobile).
+- Current Time (left). The time counts up/down to the current step time with a short animation in theme foreground color. On desktop it is shown larger, inline as "Current time 12 ms".
+- Simulation transport controls (center).
+- Playback speed (right, desktop; beside the time on mobile).
 
-The running process and ready queue are read from the chart itself and the Scenario card, so they are not repeated in the footer.
+On mobile the time and speed row sits above the transport controls.
+
+There is no CPU state, running process, or ready queue readout in the footer; those are read from the chart itself and the Scenario card.
+
+The visualization area has a subtle primary-tinted background. Section header icons in the playground, educational content, sidebar, and settings use the primary theme color. Scrollbars (vertical and horizontal) use a translucent primary thumb. Educational cards other than the advantage/disadvantage cards use a primary-tinted ring border. Table frames, row lines, chart axis lines, resize handles, and shell dividers use primary-tinted borders instead of neutral gray. The configuration sidebar uses a subtle primary-tinted background and border, and its form controls (tabs, inputs, algorithm selector, add-process button) use primary-tinted borders and backgrounds instead of neutral gray.
 
 On desktop the current time, controls, and CPU state share one row. On mobile the information row stays above the controls.
 

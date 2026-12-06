@@ -12,6 +12,7 @@ const props = defineProps<{
   stepIndex: number
   animationDuration: number
   queueAnimationDuration: number
+  hasError?: boolean
 }>()
 
 const chart = ref<GanttChartExpose | null>(null)
@@ -72,6 +73,7 @@ const scaledHeight = computed(() => Math.round(chartHeight.value * scale.value))
         <GanttChart
           ref="chart"
           :shared-width="sharedWidth"
+          :has-error="props.hasError"
           :animation-duration="effectiveDuration"
           :queue-animation-duration="effectiveQueueDuration"
         />

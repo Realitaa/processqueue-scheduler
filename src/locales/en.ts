@@ -72,7 +72,8 @@ export default {
     description: 'Timeline preview and playback controls.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Gantt chart rendering arrives in the next stage.',
-    chartReady: 'Your timeline is ready',
+    chartReady: 'Playground Ready',
+    chartErrorState: 'Playground Error, Check your input',
     arrival: 'arrival',
     scenario: {
       arrival: '{label} arrives at {time}ms.',
@@ -88,7 +89,6 @@ export default {
     emptyTitle: 'No simulation prepared',
     emptyDescription: 'Configure at least {min} processes to prepare a simulation.',
     currentTime: 'Current time',
-    cpuState: 'CPU state',
 
     idle: 'Idle',
     none: '—',

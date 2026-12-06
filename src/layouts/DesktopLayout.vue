@@ -31,6 +31,7 @@ defineProps<{
   stepIndex: number
   animationDuration: number
   queueAnimationDuration: number
+  hasError?: boolean
   isBusy: boolean
   scenarioMessage: ScenarioMessage | null
   results: ProcessResult[]
@@ -86,6 +87,7 @@ const SIDEBAR_DEFAULT = 384
                 :step-index="stepIndex"
                 :animation-duration="animationDuration"
                 :queue-animation-duration="queueAnimationDuration"
+                :has-error="hasError"
                 :is-busy="isBusy"
                 :speed="speed"
                 :is-playing="isPlaying"

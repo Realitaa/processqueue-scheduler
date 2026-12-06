@@ -46,7 +46,7 @@ function updateNumber(
 
 <template>
   <div class="flex flex-col gap-3">
-    <div class="border-border overflow-hidden rounded-xl border">
+    <div class="border-primary/30 overflow-hidden rounded-xl border">
       <Table>
         <TableHeader>
           <TableRow class="hover:bg-transparent">
@@ -124,7 +124,13 @@ function updateNumber(
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <Button variant="outline" size="sm" :disabled="!props.canAdd" @click="emit('add')">
+      <Button
+        variant="outline"
+        size="sm"
+        class="border-primary/40 bg-primary/5 hover:bg-primary/10"
+        :disabled="!props.canAdd"
+        @click="emit('add')"
+      >
         <Plus data-icon="inline-start" />
         {{ t('interactiveInput.addProcess') }}
       </Button>

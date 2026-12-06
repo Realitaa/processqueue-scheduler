@@ -14,7 +14,7 @@ const { t } = useI18n()
 <template>
   <header
     data-slot="mobile-header"
-    class="bg-background/95 supports-backdrop-filter:backdrop-blur border-border sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-2"
+    class="bg-background/95 supports-backdrop-filter:backdrop-blur border-primary/25 sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-2"
   >
     <AppBrand size="sm" />
     <Button
@@ -23,7 +23,7 @@ const { t } = useI18n()
       :aria-label="t('header.settingsLabel')"
       @click="emit('openSettings')"
     >
-      <Settings />
+      <Settings class="text-primary" />
     </Button>
   </header>
 </template>
