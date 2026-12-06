@@ -89,8 +89,6 @@ export default {
     emptyTitle: 'Belum ada simulasi',
     emptyDescription: 'Siapkan minimal {min} proses untuk memulai simulasi.',
     currentTime: 'Waktu saat ini',
-    runningProcess: 'Berjalan',
-    readyQueue: 'Antrian siap',
     cpuState: 'Status CPU',
 
     idle: 'Menganggur',
