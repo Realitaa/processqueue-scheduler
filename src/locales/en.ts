@@ -72,6 +72,18 @@ export default {
     description: 'Timeline preview and playback controls.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Gantt chart rendering arrives in the next stage.',
+    chartHint: 'Arrivals above the timeline wait in the queue.',
+    chartReady: 'Your timeline is ready',
+    chartError: 'The simulation could not be loaded. Please reset and try again.',
+    arrival: 'arrival',
+    scenario: {
+      arrival: '{label} arrives at {time}ms.',
+      arrivalQueued: '{label} arrives at {time}ms and waits in the queue.',
+      dispatch: '{label} starts at {time}ms after the previous process completes.',
+      burst: '{label} runs for {duration}ms from {time}ms.',
+      idle: 'CPU is idle from {time}ms for {duration}ms.',
+      completed: 'Simulation completed at {time}ms.',
+    },
 
     hide: 'Hide playground',
     show: 'Show playground',
@@ -110,8 +122,7 @@ export default {
     consTitle: 'Disadvantages',
     resultsTitle: 'Calculation results',
     resultsDescription: 'Representative metrics for the selected algorithm.',
-    resultsPlaceholderNote:
-      'Values are illustrative mock data while the scheduling engine is not connected.',
+    resultsPlaceholderNote: 'Values are calculated from the current process input.',
     average: 'Average',
     table: {
       process: 'Process',

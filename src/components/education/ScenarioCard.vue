@@ -1,13 +1,23 @@
 <script setup lang="ts">
+import type { ScenarioMessage } from '@/types/simulation'
 import { BookOpen } from '@lucide/vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Card, CardContent } from '@/components/ui/card'
 
-defineProps<{
+const props = defineProps<{
   scenario: string
+  /** Live playback beat. Overrides the generic algorithm scenario while set. */
+  scenarioMessage?: ScenarioMessage | null
 }>()
 
 const { t } = useI18n()
+
+const liveText = computed(() =>
+  props.scenarioMessage
+    ? t(`playground.scenario.${props.scenarioMessage.key}`, props.scenarioMessage.params ?? {})
+    : null,
+)
 </script>
 
 <template>
@@ -19,8 +29,8 @@ const { t } = useI18n()
 
     <Card size="sm" class="bg-muted/40 gap-0 py-0">
       <CardContent class="px-4 py-3">
-        <p class="text-muted-foreground text-sm leading-relaxed">
-          {{ scenario }}
+        <p class="text-muted-foreground text-sm leading-relaxed" aria-live="polite">
+          {{ liveText ?? scenario }}
         </p>
       </CardContent>
     </Card>

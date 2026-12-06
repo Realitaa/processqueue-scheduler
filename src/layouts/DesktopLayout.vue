@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { PlaybackSpeed } from '@/composables/useSimulationPlayback'
+import type { ChartSimulationStep, ScenarioMessage } from '@/types/simulation'
+import type { GanttChartExpose } from '@/types/gantt'
 import type {
   AlgorithmId,
   InputMode,
   ProcessRow,
   SimulationStatus,
   SimulationStep,
-  TimelineSegment,
+  ProcessResult,
 } from '@/types/scheduler'
+import { ref } from 'vue'
 import SidebarPanel from '@/components/layout/SidebarPanel.vue'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -24,8 +27,15 @@ defineProps<{
   canRemoveProcess: boolean
   status: SimulationStatus
   step: SimulationStep
-  segments: TimelineSegment[]
-  activeSegmentIndex: number
+  steps: ChartSimulationStep[]
+  stepIndex: number
+  animationDuration: number
+  queueAnimationDuration: number
+  isBusy: boolean
+  chartError: unknown
+  scenarioMessage: ScenarioMessage | null
+  results: ProcessResult[]
+  averages: { turnaroundTime: number; waitingTime: number; responseTime: number }
   speed: PlaybackSpeed
   isPlaying: boolean
   canGoPrevious: boolean
@@ -48,6 +58,14 @@ const emit = defineEmits<{
   (event: 'update:speed', value: PlaybackSpeed): void
 }>()
 
+const playgroundRef = ref<InstanceType<typeof SimulationPlayground> | null>(null)
+
+function getChartFromPlayground(): GanttChartExpose | null {
+  return playgroundRef.value?.getChart() ?? null
+}
+
+defineExpose({ getChart: getChartFromPlayground })
+
 const SIDEBAR_MIN = 280
 const SIDEBAR_MAX = 520
 const SIDEBAR_DEFAULT = 384
@@ -58,14 +76,19 @@ const SIDEBAR_DEFAULT = 384
     <ResizablePanelGroup direction="horizontal" class="h-full">
       <ResizablePanel class="min-w-0">
         <ResizablePanelGroup direction="vertical" class="h-full">
-          <ResizablePanel :default-size="35" :min-size="5" :max-size="95" class="min-h-0">
+          <ResizablePanel :default-size="55" :min-size="5" :max-size="95" class="min-h-0">
             <div class="h-full min-h-0 p-4">
               <SimulationPlayground
+                ref="playgroundRef"
                 class="h-full min-h-0"
                 :status="status"
                 :step="step"
-                :segments="segments"
-                :active-segment-index="activeSegmentIndex"
+                :steps="steps"
+                :step-index="stepIndex"
+                :animation-duration="animationDuration"
+                :queue-animation-duration="queueAnimationDuration"
+                :is-busy="isBusy"
+                :chart-error="chartError"
                 :speed="speed"
                 :is-playing="isPlaying"
                 :can-go-previous="canGoPrevious"
@@ -81,10 +104,15 @@ const SIDEBAR_DEFAULT = 384
 
           <ResizableHandle with-handle />
 
-          <ResizablePanel :default-size="65" class="min-h-0">
+          <ResizablePanel :default-size="45" class="min-h-0">
             <ScrollArea class="h-full">
               <div class="mx-2 px-4 pt-5 pb-12">
-                <EducationalContent :algorithm-id="algorithmId" />
+                <EducationalContent
+                  :algorithm-id="algorithmId"
+                  :results="results"
+                  :averages="averages"
+                  :scenario-message="scenarioMessage"
+                />
               </div>
             </ScrollArea>
           </ResizablePanel>
