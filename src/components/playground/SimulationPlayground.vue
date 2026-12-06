@@ -10,7 +10,6 @@ import { computed, ref } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import GanttChartHost from './GanttChartHost.vue'
 import PlaybackControls from './PlaybackControls.vue'
 import SimulationInfo from './SimulationInfo.vue'
@@ -27,7 +26,6 @@ const props = defineProps<{
   stepIndex: number
   animationDuration: number
   queueAnimationDuration: number
-  chartError?: unknown
   /** Shows the mobile-only hide control. */
   showHideControl?: boolean
 }>()
@@ -93,35 +91,17 @@ const statusVariant = computed(() => {
       </Tooltip>
     </header>
 
-    <ScrollArea class="min-h-0 flex-1">
-      <div class="flex min-h-full flex-col p-1 sm:p-2">
-        <div class="m-auto flex w-full max-w-4xl shrink-0 flex-col gap-3">
-          <div class="mx-auto flex w-full max-w-4xl items-center gap-2">
-            <ChartGantt class="text-muted-foreground size-4" aria-hidden="true" />
-            <h3 class="text-sm font-medium">
-              {{ t('playground.chartTitle') }}
-            </h3>
-          </div>
-
-          <div class="mx-auto w-full max-w-4xl">
-            <GanttChartHost
-              ref="host"
-              :steps="props.steps"
-              :step-index="props.stepIndex"
-              :animation-duration="props.animationDuration"
-              :queue-animation-duration="props.queueAnimationDuration"
-            />
-          </div>
-
-          <p v-if="props.chartError" class="text-destructive text-center text-xs" role="alert">
-            {{ t('playground.chartError') }}
-          </p>
-          <p v-else class="text-muted-foreground text-center text-xs">
-            {{ t('playground.chartHint') }}
-          </p>
-        </div>
+    <div class="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-1 sm:p-2">
+      <div class="mx-auto w-full max-w-4xl">
+        <GanttChartHost
+          ref="host"
+          :steps="props.steps"
+          :step-index="props.stepIndex"
+          :animation-duration="props.animationDuration"
+          :queue-animation-duration="props.queueAnimationDuration"
+        />
       </div>
-    </ScrollArea>
+    </div>
 
     <footer class="bg-background/95 sticky bottom-0 z-10 shrink-0 space-y-3 border-t py-3 md:px-4">
       <SimulationInfo :step="props.step" />

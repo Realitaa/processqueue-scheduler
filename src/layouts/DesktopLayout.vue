@@ -32,7 +32,6 @@ defineProps<{
   animationDuration: number
   queueAnimationDuration: number
   isBusy: boolean
-  chartError: unknown
   scenarioMessage: ScenarioMessage | null
   results: ProcessResult[]
   averages: { turnaroundTime: number; waitingTime: number; responseTime: number }
@@ -88,7 +87,6 @@ const SIDEBAR_DEFAULT = 384
                 :animation-duration="animationDuration"
                 :queue-animation-duration="queueAnimationDuration"
                 :is-busy="isBusy"
-                :chart-error="chartError"
                 :speed="speed"
                 :is-playing="isPlaying"
                 :can-go-previous="canGoPrevious"
