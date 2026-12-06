@@ -103,10 +103,8 @@ const statusVariant = computed(() => {
       </div>
     </div>
 
-    <footer class="bg-background/95 sticky bottom-0 z-10 shrink-0 space-y-3 border-t py-3 md:px-4">
-      <SimulationInfo :step="props.step" />
-
-      <div class="flex justify-center px-2">
+    <footer class="bg-background/95 sticky bottom-0 z-10 shrink-0 border-t py-3 md:px-4">
+      <SimulationInfo :step="props.step">
         <PlaybackControls
           :is-playing="props.isPlaying"
           :is-busy="props.isBusy"
@@ -120,7 +118,7 @@ const statusVariant = computed(() => {
           @next="emit('next')"
           @update:speed="emit('update:speed', $event)"
         />
-      </div>
+      </SimulationInfo>
     </footer>
   </section>
 </template>

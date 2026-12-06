@@ -88,8 +88,6 @@ export default {
     emptyTitle: 'No simulation prepared',
     emptyDescription: 'Configure at least {min} processes to prepare a simulation.',
     currentTime: 'Current time',
-    runningProcess: 'Running',
-    readyQueue: 'Ready queue',
     cpuState: 'CPU state',
 
     idle: 'Idle',

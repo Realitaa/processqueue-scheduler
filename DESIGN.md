@@ -434,7 +434,7 @@ Scenario sequence example (P1 AT=0 BT=3, P2 AT=0 BT=2, P3 AT=6 BT=3, P4 AT=8 BT=
 
 Each step shows a localized scenario sentence in the Scenario card in the educational content area (arrival, queued arrival, dispatch, burst, idle, completed), replacing the generic algorithm scenario text while playback is in progress.
 
-Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region; the page itself must not overflow horizontally. The chart has no border or header text, is centered vertically and horizontally in the playground area, and whenever a new process appears or starts bursting the chart scrolls so that the newest segment is centered horizontally.
+Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region; the page itself must not overflow horizontally. On mobile viewports the whole chart is scaled down (minimum 45%) so segments remain readable without excessive scrolling. The chart has no border or header text, is centered vertically and horizontally in the playground area, and whenever a new process appears or starts bursting the chart scrolls so that the newest segment is centered horizontally.
 
 #### Segment appearance
 
@@ -490,13 +490,15 @@ The controls should remain accessible without occupying excessive space.
 
 ### 8.3 Simulation Information
 
-Display relevant simulation information, including:
+Display only:
 
-- Current Time.
-- Currently Executing Process.
-- Ready Queue.
-- CPU State.
-- Scheduler Decision or Explanation.
+- Current Time (left).
+- CPU State (right).
+- Simulation controls (center, desktop) / below the information (mobile).
+
+The running process and ready queue are read from the chart itself and the Scenario card, so they are not repeated in the footer.
+
+On desktop the current time, controls, and CPU state share one row. On mobile the information row stays above the controls.
 
 Information must be presented contextually.
 
