@@ -29,7 +29,7 @@ const content = computed<AlgorithmContent>(() => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 md:px-6">
+  <div class="flex flex-col gap-6 md:px-5">
     <ScenarioCard :scenario="content.scenario" />
     <CalculationResults :results="MOCK_RESULTS" :averages="MOCK_AVERAGES" />
     <ExplanationSection :explanation="content.explanation" />

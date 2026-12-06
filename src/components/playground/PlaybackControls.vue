@@ -29,11 +29,7 @@ const speeds: PlaybackSpeed[] = [1, 2, 5]
 
 <template>
   <div class="flex flex-wrap items-center justify-center gap-1.5">
-    <Button
-      :variant="props.isPlaying ? 'secondary' : 'default'"
-      size="sm"
-      @click="emit('toggle')"
-    >
+    <Button :variant="props.isPlaying ? 'secondary' : 'default'" size="sm" @click="emit('toggle')">
       <Pause v-if="props.isPlaying" data-icon="inline-start" />
       <Play v-else data-icon="inline-start" />
       {{ props.isPlaying ? t('controls.pause') : t('controls.play') }}

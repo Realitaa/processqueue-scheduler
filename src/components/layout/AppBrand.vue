@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Cpu } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import logoUrl from '@/assets/logo.svg'
 import { cn } from '@/utils/cn'
 
 withDefaults(
@@ -20,17 +20,12 @@ const { t } = useI18n()
 
 <template>
   <div :class="cn('flex min-w-0 items-center gap-3', $props.class)">
-    <span
+    <img
+      :src="logoUrl"
+      alt="ProcessQueue Scheduler Icon"
       aria-hidden="true"
-      :class="
-        cn(
-          'bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-xl',
-          size === 'sm' ? 'size-8' : 'size-10',
-        )
-      "
-    >
-      <Cpu :class="size === 'sm' ? 'size-4' : 'size-5'" />
-    </span>
+      :class="cn('shrink-0 object-contain', size === 'sm' ? 'size-8' : 'size-10')"
+    />
 
     <div class="flex min-w-0 flex-col">
       <p
