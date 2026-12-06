@@ -1,79 +1,99 @@
-import type { SimulationStatus } from '../types/scheduler'
+import type { SimulationStatus, SimulationStep } from '../types/scheduler'
+import type { ChartSimulationStep } from '../types/simulation'
+import type { GanttChartExpose } from '../types/gantt'
 import { computed, ref } from 'vue'
-import { MOCK_STEPS } from '../data/mockData'
+import { useAlgorithmManager } from './useAlgorithmManager'
 
 export type PlaybackSpeed = 1 | 2 | 5
 
+const BASE_MS = 1000
+const QUEUE_MS = 450
+
 /**
- * Stage 1 placeholder playback. It only moves through representative mock
- * steps to demonstrate UI states; it does not compute a schedule.
+ * Playback over the backup imperative chart engine.
+ *
+ * `chartRef` must resolve to the live `GanttChart` expose. Callers load new
+ * steps with `loadScenario`; any load resets step index to 0.
  */
-export function useSimulationPlayback() {
-  const status = ref<SimulationStatus>('ready')
-  const stepIndex = ref(0)
+export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
+  const manager = useAlgorithmManager(chartRef)
+
   const speed = ref<PlaybackSpeed>(1)
+  const scenarioMessage = computed(() => manager.message.value)
+  const infoSteps = ref<SimulationStep[]>([])
+  const loadError = ref<unknown>(null)
 
-  const lastStepIndex = MOCK_STEPS.length - 1
+  const status = computed<SimulationStatus>(() => {
+    const managerStatus = manager.status.value
+    if (managerStatus === 'playing') return 'running'
+    if (managerStatus === 'paused') return 'paused'
+    if (managerStatus === 'busy') return 'running'
+    if (manager.steps.value.length === 0) return 'initial'
+    if (manager.stepIndex.value >= manager.steps.value.length) return 'completed'
+    if (manager.stepIndex.value === 0) return 'ready'
+    return 'paused'
+  })
 
-  const currentStep = computed(() => MOCK_STEPS[stepIndex.value] ?? MOCK_STEPS[0]!)
+  const stepIndex = computed(() => manager.stepIndex.value)
 
-  const canGoPrevious = computed(() => stepIndex.value > 0)
+  const currentStep = computed<SimulationStep>(() => {
+    const indexed = infoSteps.value[manager.stepIndex.value]
+    if (indexed) return indexed
+    if (infoSteps.value.length > 0) return infoSteps.value[infoSteps.value.length - 1]!
+    return { time: 0, runningLabel: null, readyQueue: [], cpuState: 'idle' }
+  })
 
-  const canGoNext = computed(() => stepIndex.value < lastStepIndex)
+  const canGoPrevious = computed(() => manager.stepIndex.value > 0)
+  const canGoNext = computed(() => manager.stepIndex.value < manager.steps.value.length)
+  const isPlaying = computed(() => manager.status.value === 'playing')
 
-  const isPlaying = computed(() => status.value === 'running')
+  const animationDuration = computed(() => BASE_MS / speed.value)
+  const queueAnimationDuration = computed(() => QUEUE_MS / speed.value)
+
+  function loadScenario(steps: ChartSimulationStep[], infos: SimulationStep[]) {
+    infoSteps.value = infos
+    loadError.value = null
+    try {
+      manager.load(steps)
+    } catch (error) {
+      loadError.value = error
+    }
+  }
 
   function play() {
-    if (status.value === 'completed') {
-      stepIndex.value = 0
+    if (status.value === 'completed' || manager.stepIndex.value >= manager.steps.value.length) {
+      void manager.reset().then(() => manager.play())
+      return
     }
-
-    status.value = 'running'
+    void manager.play()
   }
 
   function pause() {
-    if (status.value === 'running') {
-      status.value = 'paused'
-    }
+    manager.pause()
   }
 
   function togglePlayback() {
-    if (status.value === 'running') {
+    if (manager.status.value === 'playing') {
       pause()
       return
     }
-
+    if (manager.status.value === 'paused') {
+      void manager.resume()
+      return
+    }
     play()
   }
 
   function reset() {
-    status.value = 'ready'
-    stepIndex.value = 0
+    void manager.reset()
   }
 
   function next() {
-    if (!canGoNext.value) {
-      status.value = 'completed'
-      return
-    }
-
-    stepIndex.value += 1
-
-    if (stepIndex.value === lastStepIndex) {
-      status.value = 'completed'
-    }
+    void manager.next()
   }
 
   function previous() {
-    if (!canGoPrevious.value) {
-      return
-    }
-
-    stepIndex.value -= 1
-
-    if (status.value === 'completed') {
-      status.value = 'paused'
-    }
+    void manager.previous()
   }
 
   function setSpeed(value: PlaybackSpeed) {
@@ -88,6 +108,12 @@ export function useSimulationPlayback() {
     canGoPrevious,
     canGoNext,
     isPlaying,
+    animationDuration,
+    queueAnimationDuration,
+    scenarioMessage,
+    loadError,
+    manager,
+    loadScenario,
     play,
     pause,
     togglePlayback,

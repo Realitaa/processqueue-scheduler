@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 const props = defineProps<{
   isPlaying: boolean
+  isBusy?: boolean
   canGoPrevious: boolean
   canGoNext: boolean
   speed: PlaybackSpeed
@@ -29,7 +30,12 @@ const speeds: PlaybackSpeed[] = [1, 2, 5]
 
 <template>
   <div class="flex flex-wrap items-center justify-center gap-1.5">
-    <Button :variant="props.isPlaying ? 'secondary' : 'default'" size="sm" @click="emit('toggle')">
+    <Button
+      :variant="props.isPlaying ? 'secondary' : 'default'"
+      size="sm"
+      :disabled="props.isBusy && !props.isPlaying"
+      @click="emit('toggle')"
+    >
       <Pause v-if="props.isPlaying" data-icon="inline-start" />
       <Play v-else data-icon="inline-start" />
       {{ props.isPlaying ? t('controls.pause') : t('controls.play') }}
@@ -56,7 +62,7 @@ const speeds: PlaybackSpeed[] = [1, 2, 5]
         <Button
           variant="ghost"
           size="icon-sm"
-          :disabled="!props.canGoPrevious"
+          :disabled="!props.canGoPrevious || props.isBusy"
           :aria-label="t('controls.previous')"
           @click="emit('previous')"
         >
@@ -71,7 +77,7 @@ const speeds: PlaybackSpeed[] = [1, 2, 5]
         <Button
           variant="ghost"
           size="icon-sm"
-          :disabled="!props.canGoNext"
+          :disabled="!props.canGoNext || props.isBusy"
           :aria-label="t('controls.next')"
           @click="emit('next')"
         >

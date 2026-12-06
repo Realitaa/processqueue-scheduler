@@ -73,6 +73,18 @@ export default {
     description: 'Pratinjau timeline dan kontrol pemutaran.',
     chartTitle: 'Gantt Chart',
     chartPlaceholder: 'Visualisasi Gantt Chart tersedia pada tahap berikutnya.',
+    chartHint: 'Kedatangan di atas timeline menunggu dalam antrian.',
+    chartReady: 'Timeline siap',
+    chartError: 'Simulasi tidak dapat dimuat. Atur ulang lalu coba lagi.',
+    arrival: 'kedatangan',
+    scenario: {
+      arrival: '{label} tiba pada {time}ms.',
+      arrivalQueued: '{label} tiba pada {time}ms dan menunggu dalam antrian.',
+      dispatch: '{label} mulai berjalan pada {time}ms setelah proses sebelumnya selesai.',
+      burst: '{label} berjalan selama {duration}ms sejak {time}ms.',
+      idle: 'CPU menganggur sejak {time}ms selama {duration}ms.',
+      completed: 'Simulasi selesai pada {time}ms.',
+    },
 
     hide: 'Sembunyikan playground',
     show: 'Tampilkan playground',
@@ -111,7 +123,7 @@ export default {
     consTitle: 'Kekurangan',
     resultsTitle: 'Hasil perhitungan',
     resultsDescription: 'Metrik representatif untuk algoritma terpilih.',
-    resultsPlaceholderNote: 'Nilai merupakan data contoh selama mesin penjadwalan belum terhubung.',
+    resultsPlaceholderNote: 'Nilai dihitung dari input proses saat ini.',
     average: 'Rata-rata',
     table: {
       process: 'Proses',

@@ -1,0 +1,393 @@
+import { effectScope } from 'vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useAlgorithmManager } from '../useAlgorithmManager'
+import type { GanttChartExpose } from '@/types/gantt'
+import type { ChartSimulationStep } from '@/types/simulation'
+
+function fixture() {
+  const events: string[] = []
+  const chart = {
+    captureState: vi.fn<() => ReturnType<GanttChartExpose['captureState']>>(() => ({
+      segments: [],
+      pending: [],
+      markers: [],
+      highlightedId: null,
+      queue: [],
+    })),
+    restoreState: vi.fn<(state: Parameters<GanttChartExpose['restoreState']>[0]) => Promise<void>>(
+      async () => {
+        events.push('restore')
+      },
+    ),
+    transitionToState: vi.fn<
+      (state: Parameters<GanttChartExpose['transitionToState']>[0]) => Promise<void>
+    >(async () => {
+      events.push('restore')
+    }),
+    demoteToQueue: vi.fn<
+      (id: string, state: Parameters<GanttChartExpose['demoteToQueue']>[1]) => Promise<void>
+    >(async () => {
+      events.push('demote')
+    }),
+    reset: vi.fn<() => Promise<void>>(async () => {
+      events.push('reset')
+    }),
+    dropSegment: vi.fn<(segment: Parameters<GanttChartExpose['dropSegment']>[0]) => Promise<void>>(
+      async (segment) => {
+        events.push(`drop:${segment.id}`)
+      },
+    ),
+    expandSegment: vi.fn<(id: string, end: number) => Promise<void>>(async (id, end) => {
+      events.push(`expand:${id}:${end}`)
+    }),
+    splitSegment: vi.fn<(id: string, time: number) => Promise<void>>(async (id, time) => {
+      events.push(`split:${id}:${time}`)
+    }),
+    insertSegment: vi.fn<
+      (segment: Parameters<GanttChartExpose['insertSegment']>[0]) => Promise<void>
+    >(async (segment) => {
+      events.push(`insert:${segment.id}`)
+    }),
+    setSegments: vi.fn<(segments: Parameters<GanttChartExpose['setSegments']>[0]) => Promise<void>>(
+      async (segments) => {
+        events.push(`set:${segments.map((s) => s.id).join(',')}`)
+      },
+    ),
+    addMarker: vi.fn<(marker: Parameters<GanttChartExpose['addMarker']>[0]) => Promise<void>>(
+      async (marker) => {
+        events.push(`add:${marker.id}`)
+      },
+    ),
+    removeMarker: vi.fn<(id: string) => Promise<void>>(async (id) => {
+      events.push(`remove:${id}`)
+    }),
+    highlightSegment: vi.fn<(id: string) => Promise<void>>(async (id) => {
+      events.push(`highlight:${id}`)
+    }),
+    clearHighlight: vi.fn<() => Promise<void>>(async () => {
+      events.push('clear')
+    }),
+    dropQueuedSegment: vi.fn<
+      (segment: Parameters<GanttChartExpose['dropQueuedSegment']>[0]) => Promise<void>
+    >(async (entry) => {
+      events.push(`queue-drop:${entry.id}`)
+    }),
+    expandQueuedSegment: vi.fn<(id: string, time: number) => Promise<void>>(async (id, time) => {
+      events.push(`queue-expand:${id}:${time}`)
+    }),
+    shiftQueuedSegment: vi.fn<(id: string, time: number) => Promise<void>>(async (id, time) => {
+      events.push(`queue-shift:${id}:${time}`)
+    }),
+    lowerQueuedSegment: vi.fn<(id: string) => Promise<void>>(async (id) => {
+      events.push(`queue-lower:${id}`)
+    }),
+    removeQueuedSegment: vi.fn<(id: string) => Promise<void>>(async (id) => {
+      events.push(`queue-remove:${id}`)
+    }),
+    promoteFromQueue: vi.fn<
+      (segment: Parameters<GanttChartExpose['promoteFromQueue']>[0]) => Promise<void>
+    >(async (entry) => {
+      events.push(`promote:${entry.id}`)
+    }),
+    pauseAnimations: vi.fn<() => void>(() => {
+      events.push('pause')
+    }),
+    resumeAnimations: vi.fn<() => void>(() => {
+      events.push('resume')
+    }),
+  } as unknown as GanttChartExpose
+  const scope = effectScope()
+  const manager = scope.run(() => useAlgorithmManager(() => chart))!
+  return { chart, events, manager, scope }
+}
+
+const segment = { id: 'p1', processId: 'P1', startTime: 0, endTime: 0 }
+
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe('useAlgorithmManager', () => {
+  it('executes actions in order and owns the explanation', async () => {
+    const { events, manager, scope } = fixture()
+    const sourceSegment = { ...segment }
+    const input: ChartSimulationStep[] = [
+      {
+        id: 'one',
+        title: 'Start',
+        description: 'Initial',
+        actions: [
+          { type: 'gantt:drop-segment', segment: sourceSegment },
+          { type: 'gantt:expand-segment', id: 'p1', targetEndTime: 2 },
+          { type: 'gantt:split-segment', segmentId: 'p1', time: 1 },
+          {
+            type: 'gantt:insert-segment',
+            segment: { ...segment, id: 'p2', startTime: 2, endTime: 3 },
+          },
+          { type: 'gantt:set-segments', segments: [{ ...segment, endTime: 2 }] },
+          { type: 'gantt:add-marker', marker: { id: 'm', time: 1, type: 'arrival' } },
+          { type: 'gantt:highlight', segmentId: 'p1' },
+          { type: 'text:update', title: 'Updated', content: 'Explained' },
+          { type: 'gantt:clear-highlight' },
+          { type: 'gantt:remove-marker', markerId: 'm' },
+          { type: 'custom:example', payload: 42 },
+        ],
+      },
+    ]
+    manager.registerHandler('custom:example', async (action) => {
+      events.push(`custom:${action.payload}`)
+    })
+    manager.load(input)
+    input[0]!.actions[0] = { type: 'delay', duration: 100 }
+    sourceSegment.id = 'changed'
+    await manager.play()
+    expect(events).toEqual([
+      'reset',
+      'drop:p1',
+      'expand:p1:2',
+      'split:p1:1',
+      'insert:p2',
+      'set:p1',
+      'add:m',
+      'highlight:p1',
+      'clear',
+      'remove:m',
+      'custom:42',
+    ])
+    expect(manager.stepIndex.value).toBe(1)
+    expect(manager.title.value).toBe('Updated')
+    expect(manager.description.value).toBe('Explained')
+    expect(manager.status.value).toBe('idle')
+    scope.stop()
+  })
+
+  it('reconstructs the chart and text when seeking backward and forward without delays', async () => {
+    const { events, manager, scope } = fixture()
+    manager.load([
+      {
+        id: 'a',
+        title: 'A',
+        description: 'first',
+        actions: [
+          { type: 'gantt:drop-segment', segment: { ...segment, id: 'a' } },
+          { type: 'delay', duration: 100000 },
+          { type: 'text:update', content: 'after delay' },
+        ],
+      },
+      {
+        id: 'b',
+        title: 'B',
+        description: 'second',
+        actions: [{ type: 'gantt:highlight', segmentId: 'a' }],
+      },
+    ])
+    await manager.seek(2)
+    expect(events).toEqual(['reset', 'drop:a', 'highlight:a'])
+    expect(manager.stepIndex.value).toBe(2)
+    expect(manager.title.value).toBe('B')
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(1)
+    expect(manager.title.value).toBe('A')
+    expect(manager.description.value).toBe('after delay')
+    expect(events).toEqual(['reset', 'drop:a', 'highlight:a', 'restore'])
+    const dropsBeforeNext = events.filter((event) => event === 'drop:a').length
+    await manager.next()
+    expect(events.filter((event) => event === 'drop:a')).toHaveLength(dropsBeforeNext)
+    expect(manager.stepIndex.value).toBe(2)
+    await manager.reset()
+    expect(manager.stepIndex.value).toBe(0)
+    expect(manager.title.value).toBe('')
+    expect(manager.description.value).toBe('')
+    scope.stop()
+  })
+
+  it('freezes a delay and chart animation until resumed', async () => {
+    vi.useFakeTimers()
+    const { chart, manager, scope } = fixture()
+    manager.load([
+      {
+        id: 'a',
+        actions: [
+          { type: 'delay', duration: 100 },
+          { type: 'gantt:highlight', segmentId: 'p1' },
+        ],
+      },
+    ])
+    const playing = manager.play()
+    await vi.advanceTimersByTimeAsync(30)
+    manager.pause()
+    expect(manager.status.value).toBe('paused')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(chart.highlightSegment).not.toHaveBeenCalled()
+    expect(manager.stepIndex.value).toBe(0)
+    const resumed = manager.resume()
+    expect(chart.pauseAnimations).toHaveBeenCalledOnce()
+    expect(chart.resumeAnimations).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(69)
+    expect(chart.highlightSegment).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    await Promise.all([playing, resumed])
+    expect(chart.highlightSegment).toHaveBeenCalledOnce()
+    expect(manager.stepIndex.value).toBe(1)
+    scope.stop()
+  })
+
+  it('cancels paused playback and restores only the preceding completed step', async () => {
+    vi.useFakeTimers()
+    const { chart, events, manager, scope } = fixture()
+    manager.load([
+      {
+        id: 'arrival',
+        title: 'Arrived',
+        actions: [{ type: 'gantt:drop-segment', segment: { ...segment } }],
+      },
+      {
+        id: 'waiting',
+        title: 'Waiting',
+        actions: [
+          { type: 'delay', duration: 1000 },
+          { type: 'gantt:highlight', segmentId: 'p1' },
+        ],
+      },
+    ])
+    await manager.next()
+    const playing = manager.play()
+    await vi.advanceTimersByTimeAsync(10)
+    manager.pause()
+    await Promise.all([manager.previous(), playing])
+    expect(manager.stepIndex.value).toBe(0)
+    expect(manager.title.value).toBe('')
+    expect(chart.highlightSegment).not.toHaveBeenCalled()
+    expect(chart.reset).toHaveBeenCalledTimes(1)
+    expect(events.filter((event) => event === 'drop:p1')).toHaveLength(1)
+    await manager.next()
+    expect(manager.stepIndex.value).toBe(1)
+    expect(events.filter((event) => event === 'drop:p1')).toHaveLength(2)
+    scope.stop()
+  })
+
+  it('cancels an in-flight chart operation on reset without running later actions', async () => {
+    const { chart, manager, scope } = fixture()
+    let rejectAnimation!: (error: Error) => void
+    chart.dropSegment = vi.fn<() => Promise<void>>(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          rejectAnimation = reject
+        }),
+    )
+    chart.reset = vi.fn<() => Promise<void>>(async () => {
+      rejectAnimation?.(new Error('Chart operation cancelled by reset.'))
+    })
+    manager.load([
+      {
+        id: 'a',
+        title: 'Started',
+        actions: [
+          { type: 'gantt:drop-segment', segment: { ...segment } },
+          { type: 'gantt:highlight', segmentId: 'p1' },
+        ],
+      },
+    ])
+    const playing = manager.play()
+    await vi.waitFor(() => expect(chart.dropSegment).toHaveBeenCalledOnce())
+    const resetting = manager.reset()
+    await Promise.all([playing, resetting])
+    expect(chart.highlightSegment).not.toHaveBeenCalled()
+    expect(manager.status.value).toBe('idle')
+    expect(manager.stepIndex.value).toBe(0)
+    expect(manager.title.value).toBe('')
+    scope.stop()
+  })
+
+  it('lets the latest rapid seek win without replaying stale actions', async () => {
+    const { events, manager, scope } = fixture()
+    manager.load([
+      { id: 'a', title: 'A', actions: [{ type: 'gantt:drop-segment', segment: { ...segment } }] },
+      { id: 'b', title: 'B', actions: [{ type: 'gantt:highlight', segmentId: 'p1' }] },
+    ])
+    const first = manager.seek(1)
+    const latest = manager.seek(2)
+    await Promise.all([first, latest])
+    expect(events).toEqual(['reset', 'drop:p1', 'highlight:p1'])
+    expect(manager.stepIndex.value).toBe(2)
+    expect(manager.title.value).toBe('B')
+    expect(manager.status.value).toBe('idle')
+    scope.stop()
+  })
+
+  it('can queue additional steps before playback without executing them', async () => {
+    const { events, manager, scope } = fixture()
+    manager.load([])
+    await manager.reset()
+    manager.appendSteps([
+      { id: 'arrival', actions: [{ type: 'gantt:drop-segment', segment: { ...segment } }] },
+    ])
+    manager.appendSteps([
+      { id: 'execution', actions: [{ type: 'gantt:expand-segment', id: 'p1', targetEndTime: 4 }] },
+    ])
+    expect(manager.stepIndex.value).toBe(0)
+    expect(manager.steps.value).toHaveLength(2)
+    expect(events).not.toContain('drop:p1')
+    await manager.next()
+    expect(events).toContain('drop:p1')
+    expect(events).not.toContain('expand:p1:4')
+    await manager.next()
+    expect(events).toContain('expand:p1:4')
+    scope.stop()
+  })
+
+  it('orchestrates queued actions and promotion through the one chart and reverses its unified snapshot', async () => {
+    const { chart, events, manager, scope } = fixture()
+    manager.load([
+      {
+        id: 'queue-arrives',
+        actions: [
+          { type: 'queue:drop-segment', segment: { ...segment, id: 'queued' } },
+          { type: 'queue:expand-segment', id: 'queued', targetEndTime: 2 },
+        ],
+      },
+      {
+        id: 'queue-moves',
+        actions: [
+          { type: 'queue:shift-segment', id: 'queued', targetTime: 5 },
+          { type: 'queue:lower-segment', id: 'queued' },
+        ],
+      },
+      {
+        id: 'promote',
+        actions: [
+          { type: 'gantt:promote-from-queue', segment: { ...segment, id: 'queued', endTime: 2 } },
+        ],
+      },
+      { id: 'remove', actions: [{ type: 'queue:remove-segment', id: 'queued' }] },
+    ])
+    await manager.next()
+    expect(events).toEqual(['reset', 'queue-drop:queued', 'queue-expand:queued:2'])
+    await manager.next()
+    expect(events.slice(-2)).toEqual(['queue-shift:queued:5', 'queue-lower:queued'])
+    await manager.next()
+    expect(chart.promoteFromQueue).toHaveBeenCalledWith({ ...segment, id: 'queued', endTime: 2 })
+    await manager.next()
+    expect(chart.removeQueuedSegment).toHaveBeenCalledWith('queued')
+    await manager.previous()
+    expect(events[events.length - 1]).toBe('restore')
+    expect(chart.transitionToState).toHaveBeenCalledWith(expect.objectContaining({ queue: [] }))
+    await manager.reset()
+    expect(chart.reset).toHaveBeenCalledTimes(2)
+    scope.stop()
+  })
+
+  it('rejects duplicate IDs and invalid navigation without discarding loaded steps', async () => {
+    const { manager, scope } = fixture()
+    manager.load([{ id: 'a', actions: [] }])
+    expect(() =>
+      manager.load([
+        { id: 'a', actions: [] },
+        { id: 'a', actions: [] },
+      ]),
+    ).toThrow('unique')
+    await expect(manager.seek(2)).rejects.toThrow(RangeError)
+    expect(manager.steps.value).toHaveLength(1)
+    scope.stop()
+  })
+})

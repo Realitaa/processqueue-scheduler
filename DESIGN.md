@@ -245,7 +245,7 @@ The Simulation Playground occupies a resizable vertical region within the main c
 
 | Property | Value |
 |---|---:|
-| Default height | 35% |
+| Default height | 55% |
 | Minimum height | 5% |
 | Maximum height | 95% |
 
@@ -401,13 +401,68 @@ It is positioned above the educational content in the main content area.
 
 The primary visualization is a Gantt Chart.
 
-The chart is intended to be animated using Anime.js.
+The chart is animated using Anime.js. Playback executes one scenario step at a time; each step finishes before the next begins.
 
-**Gantt Chart visualization details are intentionally reserved for a separate custom specification.**
+#### Chart structure
 
-This document only establishes its position, container dimensions, responsive behavior, and relationship with the simulation controls.
+The chart has two rows sharing one time axis:
 
-Do not treat this document as the final specification of the Gantt Chart's visual representation or animation behavior.
+| Row | Content |
+|---|---|
+| Queue lane (above) | Processes that arrive while CPU is busy or another process is already waiting. Each queued process appears at its arrival time with a width proportional to its burst time. Overlapping arrivals stack into additional lanes. |
+| Main timeline (below) | Executed CPU segments in order, including `IDLE` segments for idle gaps. Boundary times are labeled below the segments. |
+
+Arrival placement rule:
+
+- A process arriving while the CPU is free (no process running and no process waiting, including arrival exactly at a completion time) appears directly on the main timeline.
+- A process arriving while the CPU is busy appears in the queue lane.
+- Playback events run in chronological order: idle, dispatch (promotion), arrival, then burst at equal timestamps.
+
+Scenario sequence example (P1 AT=0 BT=3, P2 AT=0 BT=2, P3 AT=6 BT=3, P4 AT=8 BT=1):
+
+1. P1 arrives on main.
+2. P2 arrives in queue (CPU busy with P1 pending).
+3. P1 bursts for 3ms.
+4. P2 moves from queue to main after P1 completes.
+5. P2 bursts for 2ms.
+6. CPU idle for 1ms.
+7. P3 arrives on main.
+8. P3 bursts for 3ms.
+9. P4 arrives in queue (P3 still running).
+10. P4 moves from queue to main after P3 completes.
+11. P4 bursts for 1ms.
+
+Each step shows a localized scenario sentence in the Scenario card in the educational content area (arrival, queued arrival, dispatch, burst, idle, completed), replacing the generic algorithm scenario text while playback is in progress.
+
+Both rows use the same compressed time axis: segment positions are proportional to time, with a minimum segment width so short bursts remain visible and clickable areas stay usable. When the timeline exceeds the container width, the chart scrolls horizontally inside its own region; the page itself must not overflow horizontally.
+
+#### Segment appearance
+
+- Each process has a stable color from the fixed preset `PROCESS_COLORS`, indexed by process number (P1 → first color, wrapping after P10). Label text color is chosen per segment for contrast (dark on light colors, white on dark colors).
+- `IDLE` segments use a neutral muted color.
+- Segment labels show the process label; narrow segments rotate the label vertically instead of truncating.
+- Tooltips on segments show process label and time interval, or arrival time for queued segments.
+
+#### Playback behavior
+
+- **Play** runs all remaining steps in order. **Stop/Pause** halts between steps and freezes running animations. **Previous/Next** moves one step, animating the chart between the two states. **Reset** returns to step 0 with an empty chart.
+- Speeds are 1x, 2x, and 5x. Speed scales animation durations; it never skips steps.
+- Step transitions animate segment entry, expansion, queue promotion, and axis shifts. Segments are never dimmed or ring-highlighted. Motion respects `prefers-reduced-motion`: durations become zero and state changes apply instantly.
+- While a step animation is running, step controls are disabled except Pause/Stop and Reset.
+
+#### Empty and error states
+
+- **Ready (step 0):** the chart shows the message "Your timeline is ready" until the first step runs.
+- **Invalid configuration:** no scenario is loaded; the chart stays empty and calculation results are empty.
+- **Load error:** if scenario execution fails, an inline error message appears under the chart and Reset remains available.
+
+#### Reactive recomputation
+
+The chart, simulation information, and calculation results are fully derived from the current inputs:
+
+- Changing any process value (arrival, burst, priority), the process count, or the selected algorithm recomputes the schedule, resets playback to step 0, and clears the chart.
+- Calculation results always reflect the full schedule for the current inputs, independent of the current playback step.
+- Simulation information (current time, running process, ready queue, CPU state) reflects the current step.
 
 ### 8.2 Simulation Controls
 
@@ -543,6 +598,8 @@ The standard result columns are:
 
 The table should provide consistent numerical alignment and clear column labels.
 
+Values are calculated from the current process input for the selected algorithm. While only FCFS is implemented, results for other algorithms remain empty.
+
 On narrow screens, the table must remain usable without forcing the entire application viewport to overflow horizontally.
 
 A dedicated horizontal scrolling region may be used when necessary.
@@ -625,6 +682,8 @@ The initial scope includes:
 The application architecture and interface should accommodate additional scheduling algorithms in the future without requiring a fundamentally different simulator layout.
 
 Algorithm-specific information, parameters, and scenarios should adapt to the selected algorithm.
+
+FCFS is the first implemented algorithm. Other algorithms follow the same architecture: a pure scheduling function produces timeline segments, metrics, and playback steps consumed by the same chart and results components.
 
 ---
 
@@ -781,7 +840,7 @@ Current animation requirements include:
 
 - Mobile playground hide transition.
 - Mobile playground show transition.
-- Gantt Chart visualization, subject to its separate specification.
+- Gantt Chart segment entry, expansion, queue promotion, and step transitions (Section 8.1).
 - Relevant interface transitions where motion improves usability.
 
 Animations should be smooth, controlled, and short enough to avoid interrupting user interaction.
@@ -875,7 +934,8 @@ The design is considered complete when the following conditions are satisfied:
 - [ ] Playback speeds include 1x, 2x, and 5x.
 - [ ] Relevant simulation information is accessible.
 - [ ] All simulation states have appropriate visual representations.
-- [ ] Gantt Chart implementation follows its separate custom specification.
+- [ ] Gantt Chart shows queued arrivals above the main timeline on a shared time axis, renders IDLE gaps, and animates step transitions.
+- [ ] Changing process input or algorithm resets the chart and step to the start and recomputes calculation results.
 
 ### Educational Content
 - [ ] Each algorithm has its own scenario and explanation.

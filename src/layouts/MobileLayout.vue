@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { PlaybackSpeed } from '@/composables/useSimulationPlayback'
+import type { ChartSimulationStep, ScenarioMessage } from '@/types/simulation'
+import type { GanttChartExpose } from '@/types/gantt'
 import type {
   AlgorithmId,
   InputMode,
   ProcessRow,
   SimulationStatus,
   SimulationStep,
-  TimelineSegment,
+  ProcessResult,
 } from '@/types/scheduler'
 import { PanelTopOpen } from '@lucide/vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
@@ -31,8 +33,15 @@ defineProps<{
   canRemoveProcess: boolean
   status: SimulationStatus
   step: SimulationStep
-  segments: TimelineSegment[]
-  activeSegmentIndex: number
+  steps: ChartSimulationStep[]
+  stepIndex: number
+  animationDuration: number
+  queueAnimationDuration: number
+  isBusy: boolean
+  chartError: unknown
+  scenarioMessage: ScenarioMessage | null
+  results: ProcessResult[]
+  averages: { turnaroundTime: number; waitingTime: number; responseTime: number }
   speed: PlaybackSpeed
   isPlaying: boolean
   canGoPrevious: boolean
@@ -136,6 +145,14 @@ function onRestore() {
   void showPlayground()
 }
 
+const simulationRef = ref<InstanceType<typeof SimulationPlayground> | null>(null)
+
+function getChartFromPlayground(): GanttChartExpose | null {
+  return simulationRef.value?.getChart() ?? null
+}
+
+defineExpose({ getChart: getChartFromPlayground })
+
 const sectionCardClass = cn(
   'bg-card text-card-foreground ring-foreground/10 rounded-2xl p-4 ring-1',
 )
@@ -152,10 +169,15 @@ const sectionCardClass = cn(
         class="h-[min(30rem,calc(100dvh-4rem))] min-h-0 px-3 pt-2 pb-3"
       >
         <SimulationPlayground
+          ref="simulationRef"
           :status="status"
           :step="step"
-          :segments="segments"
-          :active-segment-index="activeSegmentIndex"
+          :steps="steps"
+          :step-index="stepIndex"
+          :animation-duration="animationDuration"
+          :queue-animation-duration="queueAnimationDuration"
+          :is-busy="isBusy"
+          :chart-error="chartError"
           :speed="speed"
           :is-playing="isPlaying"
           :can-go-previous="canGoPrevious"
@@ -199,7 +221,12 @@ const sectionCardClass = cn(
       </section>
 
       <section :class="cn(sectionCardClass, 'mx-1 flex flex-col gap-6')">
-        <EducationalContent :algorithm-id="algorithmId" />
+        <EducationalContent
+          :algorithm-id="algorithmId"
+          :results="results"
+          :averages="averages"
+          :scenario-message="scenarioMessage"
+        />
       </section>
     </main>
 
