@@ -26,7 +26,7 @@ const props = defineProps<{
   }
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const columns: { key: ResultColumnKey; label: string; align: 'left' | 'right' }[] = [
   { key: 'label', label: 'process', align: 'left' },
@@ -73,6 +73,10 @@ function isHighlighted(resultId: string, columnKey: ResultColumnKey): boolean {
 }
 
 const averages = computed(() => props.averages)
+
+function formatAverage(value: number): string {
+  return new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(value)
+}
 
 const highlightClass = 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'
 </script>
@@ -163,7 +167,7 @@ const highlightClass = 'border-primary shadow-[inset_0_0_0_1px_var(--color-prima
               <Tooltip>
                 <TooltipTrigger as-child>
                   <span tabindex="0" class="block outline-none">
-                    {{ averages[metric] }}
+                    {{ formatAverage(averages[metric]) }}
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="bottom">
