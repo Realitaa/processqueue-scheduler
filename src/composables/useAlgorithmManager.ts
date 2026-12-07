@@ -30,6 +30,8 @@ function copyStep(step: ChartSimulationStep): ChartSimulationStep {
         case 'gantt:promote-from-queue':
         case 'queue:drop-segment':
           return { ...action, segment: { ...action.segment } }
+        case 'queue:set-slots':
+          return { ...action, slots: action.slots.map((slot) => ({ ...slot })) }
         case 'gantt:set-segments':
           return { ...action, segments: action.segments.map((segment) => ({ ...segment })) }
         case 'gantt:add-marker':
@@ -166,6 +168,12 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
         break
       case 'queue:drop-segment':
         await target.dropQueuedSegment(action.segment)
+        break
+      case 'queue:set-slots':
+        await target.transitionToState({
+          ...target.captureState(),
+          queue: action.slots.map((slot) => ({ ...slot })),
+        })
         break
       case 'queue:expand-segment':
         await target.expandQueuedSegment(action.id, action.targetEndTime)

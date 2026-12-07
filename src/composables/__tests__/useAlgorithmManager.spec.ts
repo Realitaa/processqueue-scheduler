@@ -426,4 +426,65 @@ describe('useAlgorithmManager', () => {
     expect(events.filter((e) => e === 'restore')).toHaveLength(1)
     scope.stop()
   })
+
+  it('executes queue:set-slots via transitionToState and reverses it through action frames', async () => {
+    const { chart, events, manager, scope } = fixture()
+    const ordered = [
+      { id: 'p2', processId: 'P2', arrivalTime: 1, endTime: 3, positionTime: 1, lane: 1 },
+      { id: 'p3', processId: 'P3', arrivalTime: 2, endTime: 4, positionTime: 2, lane: 0 },
+    ]
+    manager.load([
+      {
+        id: 'arrive',
+        actions: [
+          {
+            type: 'queue:drop-segment',
+            segment: { ...segment, id: 'p2', processId: 'P2', startTime: 1 },
+          },
+          {
+            type: 'queue:drop-segment',
+            segment: { ...segment, id: 'p3', processId: 'P3', startTime: 2 },
+          },
+        ],
+      },
+      { id: 'reorder', actions: [{ type: 'queue:set-slots', slots: ordered }] },
+    ])
+    await manager.play()
+    expect(manager.stepIndex.value).toBe(2)
+    // Forward: transition carries caller slots verbatim, main state preserved.
+    expect(chart.transitionToState).toHaveBeenCalledWith(
+      expect.objectContaining({ queue: ordered }),
+    )
+    expect(chart.transitionToState).toHaveBeenCalledTimes(1)
+    const transitionsAfterPlay = events.filter((e) => e === 'restore').length
+    // Reverse one step: per-action frame restore replays transitionToState
+    // with the pre-reorder snapshot (mock captureState queue is empty).
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(1)
+    expect(events.filter((e) => e === 'restore').length).toBeGreaterThan(transitionsAfterPlay)
+    expect(chart.transitionToState).toHaveBeenLastCalledWith(expect.objectContaining({ queue: [] }))
+    // Forward again via next: seek rebuild re-executes set-slots.
+    await manager.next()
+    expect(manager.stepIndex.value).toBe(2)
+    expect(chart.transitionToState).toHaveBeenLastCalledWith(
+      expect.objectContaining({ queue: ordered }),
+    )
+    scope.stop()
+  })
+
+  it('deep-copies set-slots payloads so later caller mutation cannot leak in', async () => {
+    const { chart, manager, scope } = fixture()
+    const ordered = [
+      { id: 'p2', processId: 'P2', arrivalTime: 1, endTime: 3, positionTime: 1, lane: 0 },
+    ]
+    manager.load([{ id: 'reorder', actions: [{ type: 'queue:set-slots', slots: ordered }] }])
+    ordered[0]!.lane = 99
+    await manager.seek(1)
+    expect(chart.transitionToState).toHaveBeenCalledWith(
+      expect.objectContaining({
+        queue: [expect.objectContaining({ id: 'p2', lane: 0 })],
+      }),
+    )
+    scope.stop()
+  })
 })

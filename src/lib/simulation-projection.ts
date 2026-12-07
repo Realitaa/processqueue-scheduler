@@ -66,6 +66,11 @@ export function projectSimulation(steps: ChartSimulationStep[], count = steps.le
           ]
           break
         }
+        case 'queue:set-slots':
+          // Verbatim replacement, mirroring transitionToState execution:
+          // lane order is caller-defined, never re-derived here.
+          queue = action.slots.map((slot) => ({ ...slot }))
+          break
         case 'queue:expand-segment':
           queue = queue.map((slot) =>
             slot.id === action.id ? { ...slot, endTime: action.targetEndTime } : slot,
