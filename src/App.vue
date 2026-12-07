@@ -13,11 +13,15 @@ import { useSimulationPlayback } from '@/composables/useSimulationPlayback'
 import { runFcfs } from '@/algorithms/fcfs'
 import { runHrn } from '@/algorithms/hrn'
 import { runPriorityNonpreemptive } from '@/algorithms/priority-nonpreemptive'
+import { runPriorityPreemptive } from '@/algorithms/priority-preemptive'
 import { runSjfNonpreemptive } from '@/algorithms/sjf-nonpreemptive'
+import { runSjfPreemptive } from '@/algorithms/sjf-preemptive'
 import { buildFcfsChartSteps } from '@/lib/fcfs-chart-steps'
 import { buildHrnChartSteps } from '@/lib/hrn-chart-steps'
 import { buildPriorityNonpreemptiveChartSteps } from '@/lib/priority-nonpreemptive-chart-steps'
+import { buildPriorityPreemptiveChartSteps } from '@/lib/priority-preemptive-chart-steps'
 import { buildSjfNonpreemptiveChartSteps } from '@/lib/sjf-nonpreemptive-chart-steps'
+import { buildSjfPreemptiveChartSteps } from '@/lib/sjf-preemptive-chart-steps'
 import type { GanttChartExpose } from '@/types/gantt'
 
 const { t } = useI18n()
@@ -40,8 +44,12 @@ const scheduleResult = computed(() => {
       return runFcfs(config.processes.value)
     case 'sjf-nonpreemptive':
       return runSjfNonpreemptive(config.processes.value)
+    case 'sjf-preemptive':
+      return runSjfPreemptive(config.processes.value)
     case 'priority-nonpreemptive':
       return runPriorityNonpreemptive(config.processes.value)
+    case 'priority-preemptive':
+      return runPriorityPreemptive(config.processes.value)
     case 'hrn':
       return runHrn(config.processes.value)
     default:
@@ -57,8 +65,18 @@ const chartScenario = computed(() => {
       return buildFcfsChartSteps(config.processes.value, result)
     case 'sjf-nonpreemptive':
       return buildSjfNonpreemptiveChartSteps(config.processes.value, result)
+    case 'sjf-preemptive':
+      return buildSjfPreemptiveChartSteps(
+        config.processes.value,
+        result as ReturnType<typeof runSjfPreemptive>,
+      )
     case 'priority-nonpreemptive':
       return buildPriorityNonpreemptiveChartSteps(config.processes.value, result)
+    case 'priority-preemptive':
+      return buildPriorityPreemptiveChartSteps(
+        config.processes.value,
+        result as ReturnType<typeof runPriorityPreemptive>,
+      )
     case 'hrn':
       return buildHrnChartSteps(config.processes.value, result)
     default:
