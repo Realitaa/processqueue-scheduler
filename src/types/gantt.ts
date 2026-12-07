@@ -64,6 +64,12 @@ export interface GanttChartExpose {
   promoteFromQueue(segment: GanttSegment): Promise<void>
   demoteToQueue(segmentId: string, state: GanttChartState): Promise<void>
   reset(): Promise<void>
+  /**
+   * Toggle zero-duration chart updates. While instant, every queued action
+   * applies its final state without tweening, so seeks/rebuilds land
+   * immediately instead of replaying each animation.
+   */
+  setInstant(instant: boolean): void
   pauseAnimations(): void
   resumeAnimations(): void
 }

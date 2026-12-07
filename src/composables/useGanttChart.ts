@@ -148,13 +148,22 @@ export function useGanttChart(props: {
   }
   const active = new Set<{ cancel(): void; pause(): void; resume(): void }>()
   let paused = false
+  let instant = false
   let generation = 0
   let work: Promise<unknown> = Promise.resolve()
   let unmounted = false
   const duration = () =>
-    Number.isFinite(props.animationDuration) ? Math.max(0, props.animationDuration) : 0
+    instant
+      ? 0
+      : Number.isFinite(props.animationDuration)
+        ? Math.max(0, props.animationDuration)
+        : 0
   const queueDuration = () =>
-    Number.isFinite(props.queueAnimationDuration) ? Math.max(0, props.queueAnimationDuration) : 0
+    instant
+      ? 0
+      : Number.isFinite(props.queueAnimationDuration)
+        ? Math.max(0, props.queueAnimationDuration)
+        : 0
   const rowDuration = () => Math.min(duration(), queueDuration())
   function tween(
     element: Element | null | undefined,
@@ -847,6 +856,10 @@ export function useGanttChart(props: {
       heldQueueHeight.value = null
       retainedHeight.value = null
       await nextTick()
+    },
+    setInstant: (value: boolean) => {
+      instant = value
+      if (value) cancelAll()
     },
     pauseAnimations: () => {
       paused = true

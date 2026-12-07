@@ -96,6 +96,10 @@ export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
     void manager.previous()
   }
 
+  function seekTo(index: number) {
+    void manager.seek(index).catch(() => {})
+  }
+
   function setSpeed(value: PlaybackSpeed) {
     speed.value = value
   }
@@ -120,6 +124,7 @@ export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
     reset,
     next,
     previous,
+    seekTo,
     setSpeed,
   }
 }

@@ -16,7 +16,7 @@ import type { GanttChartExpose } from '@/types/gantt'
 
 const { t } = useI18n()
 const breakpoints = useBreakpoints(breakpointsTailwind)
-const isMobile = breakpoints.smaller('md')
+const isMobile = breakpoints.smaller('lg')
 const settings = useSettingsDialog()
 
 const config = useSchedulerConfiguration()
@@ -116,6 +116,7 @@ void getChart
       @reset="playback.reset"
       @previous="playback.previous"
       @next="playback.next"
+      @seek="playback.seekTo"
       @update:speed="playback.setSpeed"
     />
 
@@ -156,6 +157,7 @@ void getChart
       @reset="playback.reset"
       @previous="playback.previous"
       @next="playback.next"
+      @seek="playback.seekTo"
       @update:speed="playback.setSpeed"
     />
 

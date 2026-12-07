@@ -113,6 +113,12 @@ export default {
   educational: {
     sectionTitle: 'Learn the algorithm',
     scenarioTitle: 'Scenario',
+    scenarioListTitle: 'Scenario steps',
+    scenarioListDescription: 'Jump to any step of the current simulation.',
+    scenarioJump: 'Jump to step {step}',
+    scenarioCurrent: 'Current step',
+    scenarioStepOf: 'Step {current} of {total}',
+    scenarioOpenList: 'Open scenario list',
     explanationTitle: 'How it works',
     prosTitle: 'Advantages',
     consTitle: 'Disadvantages',

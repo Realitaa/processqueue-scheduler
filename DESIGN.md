@@ -560,6 +560,8 @@ The scenario provides context for understanding how the selected scheduling algo
 
 Scenario content should remain associated with its corresponding algorithm.
 
+The scenario card shows, left to right: a scenario-list button, a process badge colored with the active process color (label taken from the current step message), the live scenario sentence in enlarged text for readability on desktop and mobile, and the current/total step counter at the far right. Clicking the list button opens a dialog listing every scenario beat of the current chart inside a themed ScrollArea; each row has a jump button that closes the dialog and seeks playback (chart, scenario text, and step counter) to that beat. Jump controls are disabled while an animation is in flight.
+
 ### 9.2 Algorithm Explanation
 
 Provide a concise but meaningful explanation covering:
