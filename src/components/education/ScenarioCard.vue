@@ -117,7 +117,7 @@ function jumpTo(item: ScenarioListItem) {
                 </DialogHeader>
 
                 <ScrollArea
-                  type="always"
+                  type="glimpse"
                   class="min-h-0 flex-1 **:data-[slot=scroll-area-viewport]:max-h-[calc(100dvh-12rem)]"
                 >
                   <ol class="flex flex-col gap-1 pr-3">

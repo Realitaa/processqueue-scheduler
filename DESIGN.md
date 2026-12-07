@@ -614,6 +614,8 @@ On narrow screens, the table must remain usable without forcing the entire appli
 
 A dedicated horizontal scrolling region may be used when necessary.
 
+TAT, WT, and RT cells carry a top-side tooltip showing the metric name, its formula, the numeric substitution for that row, and the result. While such a cell is hovered or focused, the input cells used by that calculation are outlined with a primary-colored cell border (no background fill): TAT outlines CT and AT, WT outlines TAT and BT, RT outlines CT, BT, and AT. Average cells carry a bottom-side tooltip with the average formula, the summed substitution over all rows, and the result; hovering an average outlines every cell in its column.
+
 ### 9.5 Mathematical Formulas
 
 Display the formulas used to calculate scheduling metrics.

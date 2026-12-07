@@ -1,37 +1,11 @@
 <script setup lang="ts">
 import { Calculator } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
-import MathFormula from '@/components/education/MathFormula.vue'
+import { FORMULA_DEFINITIONS } from '@/components/formula/formulaDefinitions'
+import MetricFormula from '@/components/formula/MetricFormula.vue'
 import { Card, CardContent } from '@/components/ui/card'
 
 const { t } = useI18n()
-
-const formulas = [
-  {
-    key: 'turnaround',
-    expression: String.raw`TAT = CT - AT`,
-  },
-  {
-    key: 'waiting',
-    expression: String.raw`WT = TAT - BT`,
-  },
-  {
-    key: 'response',
-    expression: String.raw`RT = FirstStartTime - AT`,
-  },
-  {
-    key: 'averageTurnaround',
-    expression: String.raw`\text{Average TAT} = \frac{\sum TAT}{n}`,
-  },
-  {
-    key: 'averageWaiting',
-    expression: String.raw`\text{Average WT} = \frac{\sum WT}{n}`,
-  },
-  {
-    key: 'averageResponse',
-    expression: String.raw`\text{Average RT} = \frac{\sum RT}{n}`,
-  },
-] as const
 </script>
 
 <template>
@@ -48,21 +22,15 @@ const formulas = [
 
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Card
-        v-for="formula in formulas"
+        v-for="formula in FORMULA_DEFINITIONS"
         :key="formula.key"
         size="sm"
         class="ring-primary/30 gap-2 py-0"
       >
         <CardContent class="flex flex-col gap-2 px-4 py-3">
-          <p class="text-sm font-medium">
-            {{ t(`educational.formulas.${formula.key}`) }}
-          </p>
-          <MathFormula
-            :expression="formula.expression"
-            :label="t(`educational.formulas.${formula.key}`)"
-          />
+          <MetricFormula :definition="formula" />
           <p class="text-muted-foreground text-xs leading-snug">
-            {{ t(`educational.formulas.${formula.key}Description`) }}
+            {{ t(`educational.formulas.${formula.descriptionKey}`) }}
           </p>
         </CardContent>
       </Card>
