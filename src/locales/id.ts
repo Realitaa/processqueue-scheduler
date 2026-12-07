@@ -88,6 +88,9 @@ export default {
       dispatchResumed: '{label} dilanjutkan pada {time}ms dengan sisa {remaining}ms.',
       dispatchPriorityResumed: '{label} (prioritas {priority}) dilanjutkan pada {time}ms.',
       preempted: '{label} dihentikan paksa pada {time}ms dengan sisa {remaining}ms.',
+      dispatchRoundRobin: '{label} berjalan berikutnya pada {time}ms sesuai urutan FIFO.',
+      quantumExpired:
+        'Kuantum berakhir pada {time}ms; {label} kembali ke belakang antrian dengan sisa {remaining}ms.',
       burst: '{label} berjalan selama {duration}ms sejak {time}ms.',
       idle: 'CPU menganggur sejak {time}ms selama {duration}ms.',
       completed: 'Simulasi selesai pada {time}ms.',

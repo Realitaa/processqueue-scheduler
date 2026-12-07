@@ -43,6 +43,8 @@ export interface ScenarioMessage {
     | 'dispatchHighestRatio'
     | 'dispatchResumed'
     | 'dispatchPriorityResumed'
+    | 'dispatchRoundRobin'
+    | 'quantumExpired'
     | 'preempted'
     | 'burst'
     | 'idle'

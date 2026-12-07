@@ -16,12 +16,14 @@ import { runPriorityNonpreemptive } from '@/algorithms/priority-nonpreemptive'
 import { runPriorityPreemptive } from '@/algorithms/priority-preemptive'
 import { runSjfNonpreemptive } from '@/algorithms/sjf-nonpreemptive'
 import { runSjfPreemptive } from '@/algorithms/sjf-preemptive'
+import { runRoundRobin } from '@/algorithms/round-robin'
 import { buildFcfsChartSteps } from '@/lib/fcfs-chart-steps'
 import { buildHrnChartSteps } from '@/lib/hrn-chart-steps'
 import { buildPriorityNonpreemptiveChartSteps } from '@/lib/priority-nonpreemptive-chart-steps'
 import { buildPriorityPreemptiveChartSteps } from '@/lib/priority-preemptive-chart-steps'
 import { buildSjfNonpreemptiveChartSteps } from '@/lib/sjf-nonpreemptive-chart-steps'
 import { buildSjfPreemptiveChartSteps } from '@/lib/sjf-preemptive-chart-steps'
+import { buildRoundRobinChartSteps } from '@/lib/round-robin-chart-steps'
 import type { GanttChartExpose } from '@/types/gantt'
 
 const { t } = useI18n()
@@ -52,6 +54,8 @@ const scheduleResult = computed(() => {
       return runPriorityPreemptive(config.processes.value)
     case 'hrn':
       return runHrn(config.processes.value)
+    case 'round-robin':
+      return runRoundRobin(config.processes.value, config.timeQuantum.value)
     default:
       return null
   }
@@ -79,6 +83,12 @@ const chartScenario = computed(() => {
       )
     case 'hrn':
       return buildHrnChartSteps(config.processes.value, result)
+    case 'round-robin':
+      return buildRoundRobinChartSteps(
+        config.processes.value,
+        result as ReturnType<typeof runRoundRobin>,
+        config.timeQuantum.value,
+      )
     default:
       return { steps: [], infoSteps: [] }
   }
@@ -100,7 +110,7 @@ const hasChartError = computed(() => playback.loadError.value !== null)
 let loadSequence = 0
 
 watch(
-  () => [config.algorithmId.value, config.processes.value] as const,
+  () => [config.algorithmId.value, config.processes.value, config.timeQuantum.value] as const,
   async () => {
     const sequence = ++loadSequence
     await nextTick()
