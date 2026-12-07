@@ -488,3 +488,37 @@ describe('useAlgorithmManager', () => {
     scope.stop()
   })
 })
+
+describe('preemptive steps playback reversal', () => {
+  it('previous() across preempt beat restores prior state via transition', async () => {
+    const { runSjfPreemptive } = await import('../../algorithms/sjf-preemptive')
+    const { buildSjfPreemptiveChartSteps } = await import('../../lib/sjf-preemptive-chart-steps')
+    const { projectSimulation } = await import('../../lib/simulation-projection')
+    const processes = [
+      { id: 'p1', label: 'P1', arrivalTime: 0, burstTime: 8, priority: 1 },
+      { id: 'p2', label: 'P2', arrivalTime: 1, burstTime: 4, priority: 1 },
+    ]
+    const built = buildSjfPreemptiveChartSteps(processes, runSjfPreemptive(processes))
+    const { chart, manager, scope } = fixture()
+    manager.load(built.steps)
+    await manager.seek(built.steps.length)
+    expect(manager.stepIndex.value).toBe(built.steps.length)
+    const projectedEnd = projectSimulation(built.steps)
+    expect(projectedEnd.queue).toEqual([])
+    expect(projectedEnd.segments.map((seg) => seg.processId)).toEqual(['P1', 'P2', 'P1'])
+
+    // Step back over the final slices; reversal must not throw and must
+    // restore the preempted P1 queue presence at the matching prefix.
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(built.steps.length - 1)
+    const preemptIndex = built.steps.findIndex((step) => step.message?.key === 'preempted')
+    expect(preemptIndex).toBeGreaterThanOrEqual(0)
+    await manager.seek(preemptIndex + 1)
+    const atPreempt = projectSimulation(built.steps, preemptIndex + 1)
+    expect(atPreempt.queue.some((slot) => slot.processId === 'P1')).toBe(true)
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(preemptIndex)
+    expect(chart.transitionToState).toHaveBeenCalled()
+    scope.stop()
+  })
+})
