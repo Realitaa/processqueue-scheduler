@@ -352,7 +352,7 @@ export function buildPreemptiveChartSteps(
         },
         {
           type: 'queue:set-slots',
-          slots: orderedSlots(event.time, true),
+          slots: orderedSlots(event.time),
         },
       ]
       push(
@@ -364,7 +364,7 @@ export function buildPreemptiveChartSteps(
         {
           time: event.time,
           runningLabel: null,
-          readyQueue: orderedWaitingLabels(event.time, true),
+          readyQueue: orderedWaitingLabels(event.time),
           cpuState: 'dispatch',
         },
       )

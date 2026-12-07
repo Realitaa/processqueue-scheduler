@@ -85,6 +85,9 @@ export default {
       dispatchResumed: '{label} resumes at {time}ms with {remaining}ms remaining.',
       dispatchPriorityResumed: '{label} (priority {priority}) resumes at {time}ms.',
       preempted: '{label} is preempted at {time}ms with {remaining}ms remaining.',
+      dispatchRoundRobin: '{label} runs next at {time}ms in FIFO order.',
+      quantumExpired:
+        'Quantum expires at {time}ms; {label} rejoins the back of the queue with {remaining}ms remaining.',
       burst: '{label} runs for {duration}ms from {time}ms.',
       idle: 'CPU is idle from {time}ms for {duration}ms.',
       completed: 'Simulation completed at {time}ms.',

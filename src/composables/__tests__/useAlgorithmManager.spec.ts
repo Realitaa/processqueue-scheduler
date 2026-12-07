@@ -522,3 +522,31 @@ describe('preemptive steps playback reversal', () => {
     scope.stop()
   })
 })
+
+describe('round-robin steps playback reversal', () => {
+  it('previous() across quantum-expiry beat restores queue via transition', async () => {
+    const { runRoundRobin } = await import('../../algorithms/round-robin')
+    const { buildRoundRobinChartSteps } = await import('../../lib/round-robin-chart-steps')
+    const { projectSimulation } = await import('../../lib/simulation-projection')
+    const processes = [
+      { id: 'p1', label: 'P1', arrivalTime: 0, burstTime: 6, priority: 1 },
+      { id: 'p2', label: 'P2', arrivalTime: 1, burstTime: 2, priority: 1 },
+    ]
+    const built = buildRoundRobinChartSteps(processes, runRoundRobin(processes, 3), 3)
+    const { chart, manager, scope } = fixture()
+    manager.load(built.steps)
+    await manager.seek(built.steps.length)
+    expect(manager.stepIndex.value).toBe(built.steps.length)
+    expect(projectSimulation(built.steps).queue).toEqual([])
+
+    const expireIndex = built.steps.findIndex((step) => step.message?.key === 'quantumExpired')
+    expect(expireIndex).toBeGreaterThanOrEqual(0)
+    await manager.seek(expireIndex + 1)
+    const atExpiry = projectSimulation(built.steps, expireIndex + 1)
+    expect(atExpiry.queue.map((slot) => slot.processId)).toEqual(['P2', 'P1'])
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(expireIndex)
+    expect(chart.transitionToState).toHaveBeenCalled()
+    scope.stop()
+  })
+})
