@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { cn } from '@/utils/cn'
 
 const props = defineProps<{
   expression: string
   label?: string
+  class?: string
 }>()
 
 const container = ref<HTMLDivElement | null>(null)
@@ -50,7 +52,7 @@ onBeforeUnmount(() => {
     <span v-if="props.label" class="sr-only">{{ props.label }}</span>
     <div
       ref="container"
-      class="text-foreground overflow-x-auto py-1 text-base"
+      :class="cn('text-foreground overflow-x-auto py-1 text-base', props.class)"
       role="math"
       :aria-label="props.label"
     />

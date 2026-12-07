@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { ProcessResult } from '@/types/scheduler'
+import type { MetricKey, ResultColumnKey } from '@/components/formula/formulaDefinitions'
 import { Table2 } from '@lucide/vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { metricFormulas } from '@/components/formula/formulaDefinitions'
+import MetricFormula from '@/components/formula/MetricFormula.vue'
 import {
   Table,
   TableBody,
@@ -11,6 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 const props = defineProps<{
   results: ProcessResult[]
@@ -23,7 +28,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
-const columns = [
+const columns: { key: ResultColumnKey; label: string; align: 'left' | 'right' }[] = [
   { key: 'label', label: 'process', align: 'left' },
   { key: 'arrivalTime', label: 'arrival', align: 'right' },
   { key: 'burstTime', label: 'burst', align: 'right' },
@@ -31,13 +36,45 @@ const columns = [
   { key: 'turnaroundTime', label: 'turnaround', align: 'right' },
   { key: 'waitingTime', label: 'waiting', align: 'right' },
   { key: 'responseTime', label: 'response', align: 'right' },
-] as const
+]
 
-function cellValue(result: ProcessResult, key: (typeof columns)[number]['key']) {
+const metricColumns: MetricKey[] = ['turnaroundTime', 'waitingTime', 'responseTime']
+
+function isMetric(key: ResultColumnKey): key is MetricKey {
+  return (metricColumns as string[]).includes(key)
+}
+
+function cellValue(result: ProcessResult, key: ResultColumnKey) {
   return result[key]
 }
 
-const averages = props.averages
+function sourceValues(result: ProcessResult, metric: MetricKey): number[] {
+  return metricFormulas(metric).formula.sources.map((s) => result[s] as number)
+}
+
+function averageValues(metric: MetricKey): number[] {
+  return props.results.map((r) => r[metric])
+}
+
+type Highlight = { rowId: string | null; metric: MetricKey } | null
+const highlight = ref<Highlight>(null)
+
+function isHighlighted(resultId: string, columnKey: ResultColumnKey): boolean {
+  if (!highlight.value) return false
+  if (highlight.value.rowId) {
+    return (
+      highlight.value.rowId === resultId &&
+      metricFormulas(highlight.value.metric).formula.sources.includes(
+        columnKey as Exclude<ResultColumnKey, 'label'>,
+      )
+    )
+  }
+  return highlight.value.metric === columnKey
+}
+
+const averages = computed(() => props.averages)
+
+const highlightClass = 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'
 </script>
 
 <template>
@@ -72,13 +109,40 @@ const averages = props.averages
             <TableCell class="pl-3 font-medium">
               {{ result.label }}
             </TableCell>
-            <TableCell
-              v-for="column in columns.slice(1)"
-              :key="column.key"
-              class="text-right font-mono tabular-nums"
-            >
-              {{ cellValue(result, column.key) }}
-            </TableCell>
+            <template v-for="column in columns.slice(1)" :key="column.key">
+              <TableCell
+                v-if="isMetric(column.key)"
+                class="text-right font-mono tabular-nums"
+                :class="isHighlighted(result.id, column.key) ? highlightClass : ''"
+                @mouseenter="highlight = { rowId: result.id, metric: column.key }"
+                @mouseleave="highlight = null"
+                @focusin="highlight = { rowId: result.id, metric: column.key }"
+                @focusout="highlight = null"
+              >
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <span tabindex="0" class="block outline-none">
+                      {{ cellValue(result, column.key) }}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top">
+                    <MetricFormula
+                      tone="onDark"
+                      :definition="metricFormulas(column.key).formula"
+                      :values="sourceValues(result, column.key)"
+                      :computed-value="result[column.key]"
+                    />
+                  </TooltipContent>
+                </Tooltip>
+              </TableCell>
+              <TableCell
+                v-else
+                class="text-right font-mono tabular-nums"
+                :class="isHighlighted(result.id, column.key) ? highlightClass : ''"
+              >
+                {{ cellValue(result, column.key) }}
+              </TableCell>
+            </template>
           </TableRow>
         </TableBody>
 
@@ -87,14 +151,31 @@ const averages = props.averages
             <TableCell class="pl-3" :colspan="4">
               {{ t('educational.average') }}
             </TableCell>
-            <TableCell class="text-right font-mono tabular-nums">
-              {{ averages.turnaroundTime }}
-            </TableCell>
-            <TableCell class="text-right font-mono tabular-nums">
-              {{ averages.waitingTime }}
-            </TableCell>
-            <TableCell class="text-right font-mono tabular-nums">
-              {{ averages.responseTime }}
+            <TableCell
+              v-for="metric in metricColumns"
+              :key="metric"
+              class="text-right font-mono tabular-nums"
+              @mouseenter="highlight = { rowId: null, metric }"
+              @mouseleave="highlight = null"
+              @focusin="highlight = { rowId: null, metric }"
+              @focusout="highlight = null"
+            >
+              <Tooltip>
+                <TooltipTrigger as-child>
+                  <span tabindex="0" class="block outline-none">
+                    {{ averages[metric] }}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <MetricFormula
+                    tone="onDark"
+                    :definition="metricFormulas(metric).average"
+                    :values="averageValues(metric)"
+                    :result="props.results"
+                    :computed-value="averages[metric]"
+                  />
+                </TooltipContent>
+              </Tooltip>
             </TableCell>
           </TableRow>
         </TableFooter>
