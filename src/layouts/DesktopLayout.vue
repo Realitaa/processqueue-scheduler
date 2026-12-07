@@ -50,6 +50,7 @@ const emit = defineEmits<{
   (event: 'addProcess'): void
   (event: 'removeProcess', id: string): void
   (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'importProcesses', rows: ProcessRow[]): void
   (event: 'openSettings'): void
   (event: 'toggle'): void
   (event: 'reset'): void
@@ -151,6 +152,7 @@ const SIDEBAR_DEFAULT = 384
             (id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>) =>
               emit('updateProcess', id, patch)
           "
+          @import-processes="emit('importProcesses', $event)"
           @open-settings="emit('openSettings')"
         />
       </ResizablePanel>

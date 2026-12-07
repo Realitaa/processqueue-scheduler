@@ -5,7 +5,7 @@ import { Pause, Play, RotateCcw, SkipBack, SkipForward } from '@lucide/vue'
 import { animate } from 'animejs'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
-import { onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -63,7 +63,6 @@ watch(
       onUpdate: () => renderTime(),
       onComplete: () => renderTime(),
     })
-    if (!props.isPlaying) timeTween.pause()
   },
 )
 
@@ -72,9 +71,11 @@ watch(
   (playing) => {
     if (!timeTween) return
     if (playing) timeTween.resume()
-    else timeTween.pause()
+    else if (!props.completed) timeTween.pause()
   },
 )
+
+onMounted(() => renderTime())
 
 onUnmounted(() => {
   timeTween?.cancel()
@@ -90,7 +91,7 @@ onUnmounted(() => {
     >
       <span class="text-muted-foreground">{{ t('playground.currentTime') }}</span>
       <span ref="timeValueEl" class="font-mono text-sm font-semibold tabular-nums sm:text-xl">
-        <span ref="timeTextEl">{{ props.step.time }}</span>
+        <span ref="timeTextEl" />
         <span class="text-xs font-normal sm:text-sm">ms</span>
       </span>
     </div>

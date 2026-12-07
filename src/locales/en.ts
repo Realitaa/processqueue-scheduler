@@ -56,6 +56,36 @@ export default {
     limitReached: 'Maximum of {max} processes reached.',
     minimumReached: 'At least {min} processes are required.',
     invalidBurst: 'Burst time must be greater than 0.',
+    importProcesses: 'Import',
+    importFromFile: 'From file (.csv)',
+    importFromText: 'Paste text',
+    importDialogTitle: 'Import processes from CSV',
+    importDialogDescription:
+      'Paste CSV in the exact template format for the selected algorithm. Any malformed row rejects the whole import and your current data stays unchanged.',
+    importPlaceholder: 'arrival,burst,priority\n0,5,2\n1,3,1',
+    importTipsTitle: 'Tip: prepare CSV with an AI assistant',
+    importTipsBody:
+      'Have a document or table in another format? Ask an AI agent to convert it. Copy this prompt, attach or paste your document, and paste the result here:',
+    importPromptWithPriority:
+      'Convert the data I provide into a CSV table for a CPU scheduling simulator.\nThe selected scheduling algorithm is {algorithm}.\nUse exactly these columns: arrival,burst,priority\n- arrival: arrival time in ms (integer >= 0)\n- burst: burst time in ms (integer > 0)\n- priority: integer, lower means higher priority\nExample output:\n{example}\nOutput only the CSV text. No explanations, no code fences.',
+    importPromptWithoutPriority:
+      'Convert the data I provide into a CSV table for a CPU scheduling simulator.\nThe selected scheduling algorithm is {algorithm}.\nUse exactly these columns: arrival,burst\n- arrival: arrival time in ms (integer >= 0)\n- burst: burst time in ms (integer > 0)\nDo not include a priority column; this algorithm does not use priorities.\nExample output:\n{example}\nOutput only the CSV text. No explanations, no code fences.',
+    importSectionTemplate: 'Template',
+    importSectionImport: 'Import',
+    downloadTemplate: 'Download CSV template',
+    importWarningTruncated:
+      'More than {max} data rows detected. Only the first {max} rows were imported.',
+    importErrorEmpty: 'No data found. Paste CSV text or choose a file first.',
+    importErrorMissingHeader: 'Missing header row. Expected columns: {expected}.',
+    importErrorWrongColumns: 'Unexpected columns ({found}). Expected columns: {expected}.',
+    importErrorInvalidRow:
+      'Invalid data at line {line}. Values must be integers with arrival >= 0 and burst > 0.',
+    importErrorTooFewRows: 'Only {count} data rows found. At least {min} processes are required.',
+    importErrorKept: 'Your current process data was not changed.',
+    copyPrompt: 'Copy prompt',
+    copied: 'Copied',
+    importAction: 'Import',
+    importEmpty: 'No valid rows found. Check the format and try again.',
     invalidArrival: 'Arrival time cannot be negative.',
     invalidPriority: 'Priority must be a whole number.',
   },

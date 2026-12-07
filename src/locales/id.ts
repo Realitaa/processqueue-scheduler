@@ -57,6 +57,36 @@ export default {
     limitReached: 'Maksimal {max} proses tercapai.',
     minimumReached: 'Minimal {min} proses diperlukan.',
     invalidBurst: 'Waktu burst harus lebih dari 0.',
+    importProcesses: 'Impor',
+    importFromFile: 'Dari file (.csv)',
+    importFromText: 'Tempel teks',
+    importDialogTitle: 'Impor proses dari CSV',
+    importDialogDescription:
+      'Tempel CSV dengan format template persis untuk algoritma terpilih. Satu baris tidak valid menolak seluruh impor dan data Anda saat ini tidak berubah.',
+    importPlaceholder: 'arrival,burst,priority\n0,5,2\n1,3,1',
+    importTipsTitle: 'Tips: siapkan CSV dengan asisten AI',
+    importTipsBody:
+      'Punya dokumen atau tabel dengan format lain? Minta agen AI mengonversinya. Salin prompt ini, lampirkan atau tempel dokumen Anda, lalu tempel hasilnya di sini:',
+    importPromptWithPriority:
+      'Ubah data yang saya berikan menjadi tabel CSV untuk simulator penjadwalan CPU.\nAlgoritma penjadwalan yang dipilih adalah {algorithm}.\nGunakan persis kolom berikut: arrival,burst,priority\n- arrival: waktu kedatangan dalam ms (bilangan bulat >= 0)\n- burst: waktu burst dalam ms (bilangan bulat > 0)\n- priority: bilangan bulat, nilai lebih kecil berarti prioritas lebih tinggi\nContoh keluaran:\n{example}\nKeluarkan hanya teks CSV. Tanpa penjelasan, tanpa code fence.',
+    importPromptWithoutPriority:
+      'Ubah data yang saya berikan menjadi tabel CSV untuk simulator penjadwalan CPU.\nAlgoritma penjadwalan yang dipilih adalah {algorithm}.\nGunakan persis kolom berikut: arrival,burst\n- arrival: waktu kedatangan dalam ms (bilangan bulat >= 0)\n- burst: waktu burst dalam ms (bilangan bulat > 0)\nJangan sertakan kolom priority; algoritma ini tidak menggunakan prioritas.\nContoh keluaran:\n{example}\nKeluarkan hanya teks CSV. Tanpa penjelasan, tanpa code fence.',
+    importSectionTemplate: 'Template',
+    importSectionImport: 'Impor',
+    downloadTemplate: 'Unduh template CSV',
+    importWarningTruncated:
+      'Terdeteksi lebih dari {max} baris data. Hanya {max} baris pertama yang diimpor.',
+    importErrorEmpty: 'Tidak ada data. Tempel teks CSV atau pilih file terlebih dahulu.',
+    importErrorMissingHeader: 'Baris header tidak ditemukan. Kolom yang diharapkan: {expected}.',
+    importErrorWrongColumns: 'Kolom tidak sesuai ({found}). Kolom yang diharapkan: {expected}.',
+    importErrorInvalidRow:
+      'Data tidak valid pada baris {line}. Nilai harus bilangan bulat dengan arrival >= 0 dan burst > 0.',
+    importErrorTooFewRows: 'Hanya ditemukan {count} baris data. Minimal {min} proses diperlukan.',
+    importErrorKept: 'Data proses Anda saat ini tidak diubah.',
+    copyPrompt: 'Salin prompt',
+    copied: 'Tersalin',
+    importAction: 'Impor',
+    importEmpty: 'Tidak ditemukan baris valid. Periksa formatnya lalu coba lagi.',
     invalidArrival: 'Waktu kedatangan tidak boleh negatif.',
     invalidPriority: 'Prioritas harus berupa bilangan bulat.',
   },

@@ -74,7 +74,9 @@ describe('Gantt intervals', () => {
     expect(queueHeight([])).toBe(60)
     expect(queueHeight([slot])).toBe(128)
     expect(queueLeft(slot)).toBe(158)
-    expect(queueWidth(slot)).toBe(84)
+    // Width spans positionTime..endTime at fixed scale (1 unit), not through the
+    // main-timeline axis, so it stays stable while segments are appended.
+    expect(queueWidth(slot)).toBe(44)
     expect(queueLane([slot], 4)).toBe(1)
     expect(queueLane([slot], 6)).toBe(0)
     const axis = (time: number) => time * 10
@@ -82,6 +84,27 @@ describe('Gantt intervals', () => {
     expect(queueWidth(slot, axis)).toBe(44)
     expect(queueLane([slot], 5, axis)).toBe(1)
     expect(queueLane([slot], 8, axis)).toBe(0)
+  })
+
+  it('queue width is stable regardless of main-timeline layout state', () => {
+    const slot: QueueSlot = {
+      id: 'preempted',
+      processId: 'P1',
+      arrivalTime: 0,
+      endTime: 5,
+      positionTime: 1,
+      lane: 0,
+    }
+    // Remaining = endTime - positionTime = 4 units, independent of arrivalTime.
+    expect(queueWidth(slot)).toBe(4 * 42)
+    const withoutPending = createLayout([{ id: 'a', processId: 'P1', startTime: 0, endTime: 1 }])
+    const withPending = createLayout(
+      [{ id: 'a', processId: 'P1', startTime: 0, endTime: 1 }],
+      [],
+      [{ id: 'b', processId: 'P2', startTime: 1, endTime: 1 }],
+    )
+    expect(queueWidth(slot, withoutPending.at)).toBe(queueWidth(slot, withPending.at))
+    expect(queueWidth(slot, withPending.at)).toBe(4 * 42)
   })
 
   it('rejects invalid queue IDs and times', () => {
