@@ -25,6 +25,7 @@ const emit = defineEmits<{
   (event: 'addProcess'): void
   (event: 'removeProcess', id: string): void
   (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'importProcesses', rows: ProcessRow[]): void
   (event: 'openSettings'): void
 }>()
 
@@ -67,6 +68,7 @@ const { t } = useI18n()
           @add-process="emit('addProcess')"
           @remove-process="emit('removeProcess', $event)"
           @update-process="(id, patch) => emit('updateProcess', id, patch)"
+          @import-processes="emit('importProcesses', $event)"
         />
       </div>
     </ScrollArea>

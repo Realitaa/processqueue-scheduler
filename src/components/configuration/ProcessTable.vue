@@ -1,9 +1,41 @@
 <script setup lang="ts">
 import type { ProcessRow } from '@/types/scheduler'
-import { Plus, Trash2 } from '@lucide/vue'
+import {
+  Check,
+  ChevronDown,
+  CircleAlert,
+  ClipboardPaste,
+  Copy,
+  Download,
+  FileUp,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from '@lucide/vue'
+import { useClipboard, useTimeoutFn } from '@vueuse/core'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { ScrollArea } from '@/components/ui/scroll-area'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Table,
   TableBody,
@@ -13,18 +45,27 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { PROCESS_COUNT_MAX, PROCESS_COUNT_MIN } from '@/data/mockData'
+import {
+  exampleCsv,
+  expectedColumns,
+  parseProcessCsv,
+  toProcessRows,
+  type ImportError,
+} from '@/services/processImport'
 
 const props = defineProps<{
   processes: ProcessRow[]
   showPriority: boolean
   canAdd: boolean
   canRemove: boolean
+  algorithmName: string
 }>()
 
 const emit = defineEmits<{
   (event: 'add'): void
   (event: 'remove', id: string): void
   (event: 'update', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'import', rows: ProcessRow[]): void
 }>()
 
 const { t } = useI18n()
@@ -41,6 +82,98 @@ function updateNumber(
   }
 
   emit('update', id, { [key]: parsed })
+}
+
+const importOpen = ref(false)
+const importText = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const { copy: copyToClipboard, copied } = useClipboard({ legacy: true })
+
+type ImportAlert = { kind: 'warning' } | { kind: 'error'; error: ImportError } | null
+const importAlert = ref<ImportAlert>(null)
+const { start: startAlertTimer, stop: stopAlertTimer } = useTimeoutFn(() => {
+  importAlert.value = null
+}, 5000)
+
+function showAlert(alert: Exclude<ImportAlert, null>) {
+  importAlert.value = alert
+  stopAlertTimer()
+  startAlertTimer()
+}
+
+const promptText = computed(() =>
+  t(
+    props.showPriority
+      ? 'interactiveInput.importPromptWithPriority'
+      : 'interactiveInput.importPromptWithoutPriority',
+    { algorithm: props.algorithmName, example: exampleCsv(props.showPriority) },
+  ),
+)
+
+function importErrorMessage(error: ImportError): string {
+  switch (error.code) {
+    case 'empty':
+      return t('interactiveInput.importErrorEmpty')
+    case 'missingHeader':
+      return t('interactiveInput.importErrorMissingHeader', {
+        expected: error.expected?.join(', '),
+      })
+    case 'wrongColumns':
+      return t('interactiveInput.importErrorWrongColumns', {
+        found: error.found?.join(', '),
+        expected: error.expected?.join(', '),
+      })
+    case 'invalidRow':
+      return t('interactiveInput.importErrorInvalidRow', { line: error.line })
+    case 'tooFewRows':
+      return t('interactiveInput.importErrorTooFewRows', {
+        count: error.count,
+        min: PROCESS_COUNT_MIN,
+      })
+  }
+}
+
+function applyImport(text: string): boolean {
+  const result = parseProcessCsv(text, props.showPriority)
+  if (!result.ok) {
+    showAlert({ kind: 'error', error: result.error })
+    return false
+  }
+  emit('import', toProcessRows(result.rows))
+  if (result.truncated) {
+    showAlert({ kind: 'warning' })
+  } else {
+    importAlert.value = null
+    stopAlertTimer()
+  }
+  return true
+}
+
+function submitImport() {
+  if (applyImport(importText.value)) {
+    importOpen.value = false
+    importText.value = ''
+  }
+}
+
+async function onFileSelected(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  applyImport(await file.text())
+  input.value = ''
+}
+
+function downloadTemplate() {
+  const content = `${expectedColumns(props.showPriority).join(',')}\n`
+  const blob = new Blob([content], { type: 'text/csv' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'processqueue-template.csv'
+  link.click()
+  URL.revokeObjectURL(url)
 }
 </script>
 
@@ -123,17 +256,50 @@ function updateNumber(
       </Table>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        class="border-primary/40 bg-primary/5 hover:bg-primary/10"
-        :disabled="!props.canAdd"
-        @click="emit('add')"
-      >
-        <Plus data-icon="inline-start" />
-        {{ t('interactiveInput.addProcess') }}
-      </Button>
+    <div class="flex flex-col gap-2">
+      <div class="flex items-stretch gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          class="border-primary/40 bg-primary/5 hover:bg-primary/10 flex-1"
+          :disabled="!props.canAdd"
+          @click="emit('add')"
+        >
+          <Plus data-icon="inline-start" />
+          {{ t('interactiveInput.addProcess') }}
+        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button
+              variant="outline"
+              size="sm"
+              class="border-primary/40 bg-primary/5 hover:bg-primary/10 flex-1"
+            >
+              <FileUp data-icon="inline-start" />
+              {{ t('interactiveInput.importProcesses') }}
+              <ChevronDown data-icon="inline-end" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" class="min-w-48">
+            <DropdownMenuLabel>{{ t('interactiveInput.importSectionTemplate') }}</DropdownMenuLabel>
+            <DropdownMenuItem @select="downloadTemplate">
+              <Download />
+              {{ t('interactiveInput.downloadTemplate') }}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{{ t('interactiveInput.importSectionImport') }}</DropdownMenuLabel>
+            <DropdownMenuItem @select="fileInput?.click()">
+              <FileUp />
+              {{ t('interactiveInput.importFromFile') }}
+            </DropdownMenuItem>
+            <DropdownMenuItem @select="importOpen = true">
+              <ClipboardPaste />
+              {{ t('interactiveInput.importFromText') }}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
       <p class="text-muted-foreground text-xs">
         {{
@@ -142,6 +308,84 @@ function updateNumber(
             : t('interactiveInput.limitReached', { max: PROCESS_COUNT_MAX })
         }}
       </p>
+
+      <Alert
+        v-if="importAlert?.kind === 'warning'"
+        class="border-primary/50 bg-primary/10 [&>svg]:text-primary"
+      >
+        <TriangleAlert />
+        <AlertTitle>{{
+          t('interactiveInput.importWarningTruncated', { max: PROCESS_COUNT_MAX })
+        }}</AlertTitle>
+      </Alert>
+
+      <Alert v-if="importAlert?.kind === 'error'" variant="destructive">
+        <CircleAlert />
+        <AlertTitle>{{ importErrorMessage(importAlert.error) }}</AlertTitle>
+        <AlertDescription>{{ t('interactiveInput.importErrorKept') }}</AlertDescription>
+      </Alert>
     </div>
+
+    <input
+      ref="fileInput"
+      type="file"
+      accept=".csv,text/csv"
+      class="hidden"
+      :aria-label="t('interactiveInput.importFromFile')"
+      @change="onFileSelected"
+    />
+
+    <Dialog v-model:open="importOpen">
+      <DialogContent class="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{{ t('interactiveInput.importDialogTitle') }}</DialogTitle>
+          <DialogDescription>
+            {{ t('interactiveInput.importDialogDescription', { max: PROCESS_COUNT_MAX }) }}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div class="flex flex-col gap-4">
+          <Textarea
+            v-model="importText"
+            rows="12"
+            class="h-60 [field-sizing:fixed] font-mono text-xs"
+            :placeholder="exampleCsv(props.showPriority)"
+            :aria-label="t('interactiveInput.importDialogTitle')"
+            :aria-invalid="importAlert?.kind === 'error'"
+          />
+
+          <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-3">
+            <p class="text-sm font-medium">{{ t('interactiveInput.importTipsTitle') }}</p>
+            <p class="text-muted-foreground text-xs leading-snug">
+              {{ t('interactiveInput.importTipsBody') }}
+            </p>
+            <ScrollArea class="bg-background max-h-40 rounded-lg border">
+              <pre class="p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">{{
+                promptText
+              }}</pre>
+            </ScrollArea>
+            <Button
+              variant="outline"
+              size="sm"
+              class="border-primary/40 bg-primary/5 hover:bg-primary/10 self-start"
+              @click="copyToClipboard(promptText)"
+            >
+              <Check v-if="copied" data-icon="inline-start" />
+              <Copy v-else data-icon="inline-start" />
+              {{ copied ? t('interactiveInput.copied') : t('interactiveInput.copyPrompt') }}
+            </Button>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" @click="importOpen = false">
+            {{ t('common.cancel') }}
+          </Button>
+          <Button @click="submitImport">
+            {{ t('interactiveInput.importAction') }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>
 </template>

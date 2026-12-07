@@ -109,6 +109,11 @@ function updateProcess(id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label
   )
 }
 
+function replaceProcesses(rows: ProcessRow[]) {
+  processes.value = rows.map((process) => ({ ...process }))
+  nextProcessNumber = rows.length + 1
+}
+
 function setTimeQuantum(value: number) {
   timeQuantum.value = Math.min(Math.max(Math.round(value), 1), 10)
 }
@@ -138,6 +143,7 @@ export function useSchedulerConfiguration() {
     addProcess,
     removeProcess,
     updateProcess,
+    replaceProcesses,
     setTimeQuantum,
     resetConfiguration,
   }

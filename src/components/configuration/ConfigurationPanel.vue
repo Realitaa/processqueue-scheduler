@@ -26,6 +26,7 @@ const emit = defineEmits<{
   (event: 'addProcess'): void
   (event: 'removeProcess', id: string): void
   (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
+  (event: 'importProcesses', rows: ProcessRow[]): void
 }>()
 
 const { t } = useI18n()
@@ -86,11 +87,13 @@ const algorithm = () => getAlgorithm(props.algorithmId)
           <ProcessTable
             :processes="props.processes"
             :show-priority="algorithm().requiresPriority"
+            :algorithm-name="algorithm().name"
             :can-add="props.canAddProcess"
             :can-remove="props.canRemoveProcess"
             @add="emit('addProcess')"
             @remove="emit('removeProcess', $event)"
             @update="(id, patch) => emit('updateProcess', id, patch)"
+            @import="emit('importProcesses', $event)"
           />
         </TabsContent>
       </Tabs>

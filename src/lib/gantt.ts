@@ -5,13 +5,9 @@ export const MIN_SEGMENT_WIDTH = 44
 export const QUEUE_LANE_PITCH = 68
 
 export function queueWidth(slot: QueueSlot, timeToX?: TimeToX): number {
-  const duration = slot.endTime - slot.arrivalTime
-  return Math.max(
-    MIN_SEGMENT_WIDTH,
-    timeToX
-      ? timeToX(slot.positionTime + duration) - timeToX(slot.positionTime)
-      : duration * PIXELS_PER_UNIT,
-  )
+  void timeToX
+  const duration = slot.endTime - slot.positionTime
+  return Math.max(MIN_SEGMENT_WIDTH, duration * PIXELS_PER_UNIT)
 }
 
 export function queueLeft(slot: QueueSlot, timeToX?: TimeToX): number {
