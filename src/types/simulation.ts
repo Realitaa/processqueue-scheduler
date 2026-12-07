@@ -34,7 +34,16 @@ export type SimulationAction =
 
 export interface ScenarioMessage {
   /** i18n key under `playground.scenario.*`. */
-  key: 'arrival' | 'arrivalQueued' | 'dispatch' | 'burst' | 'idle' | 'completed'
+  key:
+    | 'arrival'
+    | 'arrivalQueued'
+    | 'dispatch'
+    | 'dispatchShortest'
+    | 'dispatchPriority'
+    | 'dispatchHighestRatio'
+    | 'burst'
+    | 'idle'
+    | 'completed'
   params?: Record<string, string | number>
 }
 
