@@ -11,7 +11,13 @@ import { useSettingsDialog } from '@/composables/useSettingsDialog'
 import { useSchedulerConfiguration } from '@/composables/useSchedulerConfiguration'
 import { useSimulationPlayback } from '@/composables/useSimulationPlayback'
 import { runFcfs } from '@/algorithms/fcfs'
+import { runHrn } from '@/algorithms/hrn'
+import { runPriorityNonpreemptive } from '@/algorithms/priority-nonpreemptive'
+import { runSjfNonpreemptive } from '@/algorithms/sjf-nonpreemptive'
 import { buildFcfsChartSteps } from '@/lib/fcfs-chart-steps'
+import { buildHrnChartSteps } from '@/lib/hrn-chart-steps'
+import { buildPriorityNonpreemptiveChartSteps } from '@/lib/priority-nonpreemptive-chart-steps'
+import { buildSjfNonpreemptiveChartSteps } from '@/lib/sjf-nonpreemptive-chart-steps'
 import type { GanttChartExpose } from '@/types/gantt'
 
 const { t } = useI18n()
@@ -27,21 +33,43 @@ const layoutRef = ref<
 
 const playback = useSimulationPlayback(() => layoutRef.value?.getChart() ?? null)
 
-const fcfsResult = computed(() =>
-  config.algorithmId.value === 'fcfs' && config.isConfigurationValid.value
-    ? runFcfs(config.processes.value)
-    : null,
-)
-
-const chartScenario = computed(() => {
-  if (!fcfsResult.value) return { steps: [], infoSteps: [] }
-  return buildFcfsChartSteps(config.processes.value, fcfsResult.value)
+const scheduleResult = computed(() => {
+  if (!config.isConfigurationValid.value) return null
+  switch (config.algorithmId.value) {
+    case 'fcfs':
+      return runFcfs(config.processes.value)
+    case 'sjf-nonpreemptive':
+      return runSjfNonpreemptive(config.processes.value)
+    case 'priority-nonpreemptive':
+      return runPriorityNonpreemptive(config.processes.value)
+    case 'hrn':
+      return runHrn(config.processes.value)
+    default:
+      return null
+  }
 })
 
-const results = computed(() => fcfsResult.value?.results ?? [])
+const chartScenario = computed(() => {
+  const result = scheduleResult.value
+  if (!result) return { steps: [], infoSteps: [] }
+  switch (config.algorithmId.value) {
+    case 'fcfs':
+      return buildFcfsChartSteps(config.processes.value, result)
+    case 'sjf-nonpreemptive':
+      return buildSjfNonpreemptiveChartSteps(config.processes.value, result)
+    case 'priority-nonpreemptive':
+      return buildPriorityNonpreemptiveChartSteps(config.processes.value, result)
+    case 'hrn':
+      return buildHrnChartSteps(config.processes.value, result)
+    default:
+      return { steps: [], infoSteps: [] }
+  }
+})
+
+const results = computed(() => scheduleResult.value?.results ?? [])
 const averages = computed(
   () =>
-    fcfsResult.value?.averages ?? {
+    scheduleResult.value?.averages ?? {
       turnaroundTime: 0,
       waitingTime: 0,
       responseTime: 0,

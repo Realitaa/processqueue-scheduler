@@ -80,6 +80,11 @@ export default {
       arrival: '{label} tiba pada {time}ms.',
       arrivalQueued: '{label} tiba pada {time}ms dan menunggu dalam antrian.',
       dispatch: '{label} mulai berjalan pada {time}ms setelah proses sebelumnya selesai.',
+      dispatchShortest:
+        '{label} berjalan berikutnya pada {time}ms sebagai proses terpendek yang menunggu.',
+      dispatchPriority: '{label} (prioritas {priority}) berjalan berikutnya pada {time}ms.',
+      dispatchHighestRatio:
+        '{label} berjalan berikutnya pada {time}ms dengan rasio respons tertinggi.',
       burst: '{label} berjalan selama {duration}ms sejak {time}ms.',
       idle: 'CPU menganggur sejak {time}ms selama {duration}ms.',
       completed: 'Simulasi selesai pada {time}ms.',
