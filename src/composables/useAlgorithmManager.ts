@@ -55,6 +55,7 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
   let disposed = false
   let active: Promise<void> = Promise.resolve()
   let playback: Promise<void> | null = null
+  let playbackToken = -1
   let delayControl: { pause(): void; resume(): void; cancel(): void } | null = null
   const pauseWaiters = new Set<() => void>()
 
@@ -251,9 +252,14 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
         await prior
         if (!current(token)) return
         capture(0)
-        for (let i = 0; i < index; i++) {
-          if (!current(token)) return
-          await runStep(steps.value[i]!, token, true)
+        chart()?.setInstant(true)
+        try {
+          for (let i = 0; i < index; i++) {
+            if (!current(token)) return
+            await runStep(steps.value[i]!, token, true)
+          }
+        } finally {
+          chart()?.setInstant(false)
         }
       } catch (error) {
         if (current(token)) throw error
@@ -299,6 +305,7 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
     const token = generation
     const prior = active
     status.value = 'playing'
+    playbackToken = token
     const task = (async () => {
       try {
         await prior
@@ -311,7 +318,7 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
         if (current(token)) throw error
       } finally {
         if (current(token)) {
-          playback = null
+          if (playbackToken === token) playback = null
           status.value = 'idle'
         }
       }
@@ -343,6 +350,9 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
       throw new RangeError('Step index is out of range.')
     }
     const token = interrupt()
+    // Cancel any in-flight play loop so it cannot resume from a stale index
+    // after this seek rebuilds the chart.
+    playback = null
     const prior = active
     const startIndex = stepIndex.value
     const targetSnapshot = snapshots.get(index)
@@ -394,14 +404,26 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
           message.value = targetSnapshot.message
           stepIndex.value = index
         } else {
-          if (stableSnapshot) {
-            title.value = stableSnapshot.title
-            description.value = stableSnapshot.description
-            message.value = stableSnapshot.message
-          }
-          for (let i = startIndex; i < index; i++) {
-            if (!current(token)) return
-            await runStep(steps.value[i]!, token, true)
+          // No snapshot for target: rebuild from the initial empty chart.
+          // Replaying from `startIndex` cannot move backward and would
+          // corrupt the chart when seeking forward from a fresh load.
+          if (startIndex > 0) await chart()?.reset()
+          if (!current(token)) return
+          snapshots.clear()
+          actionSnapshots.clear()
+          title.value = ''
+          description.value = ''
+          message.value = null
+          stepIndex.value = 0
+          capture(0)
+          chart()?.setInstant(true)
+          try {
+            for (let i = 0; i < index; i++) {
+              if (!current(token)) return
+              await runStep(steps.value[i]!, token, true)
+            }
+          } finally {
+            chart()?.setInstant(false)
           }
         }
       } catch (error) {

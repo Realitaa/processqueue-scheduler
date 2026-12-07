@@ -61,6 +61,7 @@ const emit = defineEmits<{
   (event: 'reset'): void
   (event: 'previous'): void
   (event: 'next'): void
+  (event: 'seek', index: number): void
   (event: 'update:speed', value: PlaybackSpeed): void
 }>()
 
@@ -198,7 +199,7 @@ const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounde
       </div>
     </div>
 
-    <main class="flex flex-col gap-4 px-3 pt-4 pb-16">
+    <main class="flex flex-col gap-4 px-3 pt-1 pb-16">
       <section :class="sectionCardClass">
         <ConfigurationPanel
           :algorithm-id="algorithmId"
@@ -224,6 +225,10 @@ const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounde
           :results="results"
           :averages="averages"
           :scenario-message="scenarioMessage"
+          :scenario-steps="steps"
+          :step-index="stepIndex"
+          :is-busy="isBusy"
+          @seek="emit('seek', $event)"
         />
       </section>
     </main>

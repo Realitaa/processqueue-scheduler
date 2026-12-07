@@ -55,6 +55,7 @@ const emit = defineEmits<{
   (event: 'reset'): void
   (event: 'previous'): void
   (event: 'next'): void
+  (event: 'seek', index: number): void
   (event: 'update:speed', value: PlaybackSpeed): void
 }>()
 
@@ -77,7 +78,7 @@ const SIDEBAR_DEFAULT = 384
       <ResizablePanel class="min-w-0">
         <ResizablePanelGroup direction="vertical" class="h-full">
           <ResizablePanel :default-size="55" :min-size="5" :max-size="95" class="min-h-0">
-            <div class="h-full min-h-0 p-4">
+            <div class="h-full min-h-0 pt-4">
               <SimulationPlayground
                 ref="playgroundRef"
                 class="h-full min-h-0"
@@ -112,6 +113,10 @@ const SIDEBAR_DEFAULT = 384
                   :results="results"
                   :averages="averages"
                   :scenario-message="scenarioMessage"
+                  :scenario-steps="steps"
+                  :step-index="stepIndex"
+                  :is-busy="isBusy"
+                  @seek="emit('seek', $event)"
                 />
               </div>
             </ScrollArea>

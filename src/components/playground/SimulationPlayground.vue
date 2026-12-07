@@ -66,7 +66,7 @@ const statusVariant = computed(() => {
 <template>
   <section class="flex h-full min-h-0 flex-col gap-3 overflow-hidden">
     <header class="flex items-center justify-between gap-2">
-      <div class="flex min-w-0 items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2 pl-2 lg:pl-4">
         <ChartGantt class="text-primary size-4 shrink-0" aria-hidden="true" />
         <h2 class="truncate text-sm font-medium">
           {{ t('playground.title') }}
@@ -107,7 +107,7 @@ const statusVariant = computed(() => {
     </div>
 
     <footer
-      class="bg-background/95 border-primary/25 sticky bottom-0 z-10 shrink-0 border-t py-3 md:px-4"
+      class="bg-background/95 border-primary/25 sticky bottom-0 z-10 shrink-0 border-t py-3 lg:px-4"
     >
       <div class="flex justify-center px-2">
         <div class="w-full max-w-6xl">

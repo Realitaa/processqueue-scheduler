@@ -92,6 +92,9 @@ function fixture() {
     pauseAnimations: vi.fn<() => void>(() => {
       events.push('pause')
     }),
+    setInstant: vi.fn<(instant: boolean) => void>((instant) => {
+      events.push(`instant:${instant}`)
+    }),
     resumeAnimations: vi.fn<() => void>(() => {
       events.push('resume')
     }),
@@ -143,6 +146,8 @@ describe('useAlgorithmManager', () => {
     await manager.play()
     expect(events).toEqual([
       'reset',
+      'instant:true',
+      'instant:false',
       'drop:p1',
       'expand:p1:2',
       'split:p1:1',
@@ -182,14 +187,21 @@ describe('useAlgorithmManager', () => {
       },
     ])
     await manager.seek(2)
-    expect(events).toEqual(['reset', 'drop:a', 'highlight:a'])
+    expect(events).toEqual(['reset', 'instant:true', 'drop:a', 'highlight:a', 'instant:false'])
     expect(manager.stepIndex.value).toBe(2)
     expect(manager.title.value).toBe('B')
     await manager.previous()
     expect(manager.stepIndex.value).toBe(1)
     expect(manager.title.value).toBe('A')
     expect(manager.description.value).toBe('after delay')
-    expect(events).toEqual(['reset', 'drop:a', 'highlight:a', 'restore'])
+    expect(events).toEqual([
+      'reset',
+      'instant:true',
+      'drop:a',
+      'highlight:a',
+      'instant:false',
+      'restore',
+    ])
     const dropsBeforeNext = events.filter((event) => event === 'drop:a').length
     await manager.next()
     expect(events.filter((event) => event === 'drop:a')).toHaveLength(dropsBeforeNext)
@@ -308,7 +320,7 @@ describe('useAlgorithmManager', () => {
     const first = manager.seek(1)
     const latest = manager.seek(2)
     await Promise.all([first, latest])
-    expect(events).toEqual(['reset', 'drop:p1', 'highlight:p1'])
+    expect(events).toEqual(['reset', 'instant:true', 'drop:p1', 'highlight:p1', 'instant:false'])
     expect(manager.stepIndex.value).toBe(2)
     expect(manager.title.value).toBe('B')
     expect(manager.status.value).toBe('idle')
@@ -362,7 +374,13 @@ describe('useAlgorithmManager', () => {
       { id: 'remove', actions: [{ type: 'queue:remove-segment', id: 'queued' }] },
     ])
     await manager.next()
-    expect(events).toEqual(['reset', 'queue-drop:queued', 'queue-expand:queued:2'])
+    expect(events).toEqual([
+      'reset',
+      'instant:true',
+      'instant:false',
+      'queue-drop:queued',
+      'queue-expand:queued:2',
+    ])
     await manager.next()
     expect(events.slice(-2)).toEqual(['queue-shift:queued:5', 'queue-lower:queued'])
     await manager.next()
@@ -388,6 +406,24 @@ describe('useAlgorithmManager', () => {
     ).toThrow('unique')
     await expect(manager.seek(2)).rejects.toThrow(RangeError)
     expect(manager.steps.value).toHaveLength(1)
+    scope.stop()
+  })
+
+  it('rebuilds from scratch when seeking without a snapshot', async () => {
+    const { events, manager, scope } = fixture()
+    manager.load([
+      { id: 'a', actions: [{ type: 'gantt:drop-segment', segment: { ...segment, id: 'a' } }] },
+      { id: 'b', actions: [{ type: 'gantt:drop-segment', segment: { ...segment, id: 'b' } }] },
+      { id: 'c', actions: [{ type: 'gantt:drop-segment', segment: { ...segment, id: 'c' } }] },
+    ])
+    await manager.seek(3)
+    expect(manager.stepIndex.value).toBe(3)
+    expect(events.filter((e) => e.startsWith('drop:'))).toEqual(['drop:a', 'drop:b', 'drop:c'])
+    // Backward seek restores the captured snapshot for that index.
+    await manager.seek(1)
+    expect(manager.stepIndex.value).toBe(1)
+    expect(events.filter((e) => e.startsWith('drop:'))).toEqual(['drop:a', 'drop:b', 'drop:c'])
+    expect(events.filter((e) => e === 'restore')).toHaveLength(1)
     scope.stop()
   })
 })

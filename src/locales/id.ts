@@ -114,6 +114,12 @@ export default {
   educational: {
     sectionTitle: 'Pelajari algoritma',
     scenarioTitle: 'Skenario',
+    scenarioListTitle: 'Langkah skenario',
+    scenarioListDescription: 'Lompat ke langkah manapun dari simulasi saat ini.',
+    scenarioJump: 'Lompat ke langkah {step}',
+    scenarioCurrent: 'Langkah saat ini',
+    scenarioStepOf: 'Langkah {current} dari {total}',
+    scenarioOpenList: 'Buka daftar skenario',
     explanationTitle: 'Cara kerjanya',
     prosTitle: 'Kelebihan',
     consTitle: 'Kekurangan',
