@@ -275,4 +275,62 @@ describe('unified GanttChart public API', () => {
     expect(wrapper.find('[data-segment-id]').exists()).toBe(false)
     wrapper.unmount()
   })
+
+  it('executes queue:set-slots with explicit lanes, reverses and seeks instantly', async () => {
+    const { wrapper, chart, block } = fixture()
+    const scope = effectScope()
+    const manager = scope.run(() => useAlgorithmManager(() => chart))!
+    const slot = (id: string, processId: string, arrival: number, end: number, lane: number) => ({
+      id,
+      processId,
+      arrivalTime: arrival,
+      endTime: end,
+      positionTime: arrival,
+      lane,
+    })
+    manager.load([
+      {
+        id: 'arrive',
+        actions: [
+          { type: 'queue:drop-segment', segment: item('p2', 'P2', 1) },
+          { type: 'queue:drop-segment', segment: item('p3', 'P3', 2) },
+          { type: 'queue:drop-segment', segment: item('p4', 'P4', 3) },
+        ],
+      },
+      {
+        id: 'reorder',
+        actions: [
+          {
+            type: 'queue:set-slots',
+            // Caller order: p3 front (lane 0), p2 demoted (lane 1), p4 lane 0.
+            slots: [
+              slot('p3', 'P3', 2, 4, 0),
+              slot('p2', 'P2', 1, 3, 1),
+              slot('p4', 'P4', 3, 5, 0),
+            ],
+          },
+        ],
+      },
+    ])
+    await manager.play()
+    expect(block('p3').attributes('data-queue-lane')).toBe('0')
+    expect(block('p2').attributes('data-queue-lane')).toBe('1')
+    expect(block('p4').attributes('data-queue-lane')).toBe('0')
+    expect(chart.captureState().queue.map(({ id, lane }) => [id, lane])).toEqual([
+      ['p3', 0],
+      ['p2', 1],
+      ['p4', 0],
+    ])
+    // Reverse: arrival order (p2 lane 0, p3 lane 1, p4 lane 2) restored.
+    await manager.previous()
+    expect(manager.stepIndex.value).toBe(1)
+    expect(block('p2').attributes('data-queue-lane')).toBe('0')
+    expect(block('p3').attributes('data-queue-lane')).toBe('1')
+    // Instant seek forward rebuilds explicit order without animation replay.
+    await manager.seek(2)
+    expect(block('p3').attributes('data-queue-lane')).toBe('0')
+    expect(block('p2').attributes('data-queue-lane')).toBe('1')
+    scope.stop()
+    wrapper.unmount()
+  })
 })
