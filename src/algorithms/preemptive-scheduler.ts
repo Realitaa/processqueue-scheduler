@@ -188,15 +188,17 @@ export function runPreemptive(
   const results: ProcessResult[] = processes.map((process) => {
     const completionTime = completionById.get(process.id)!
     const turnaroundTime = completionTime - process.arrivalTime
+    const firstStartTime = firstStartById.get(process.id)!
     return {
       id: process.id,
       label: process.label,
       arrivalTime: process.arrivalTime,
       burstTime: process.burstTime,
+      firstStartTime,
       completionTime,
       turnaroundTime,
       waitingTime: turnaroundTime - process.burstTime,
-      responseTime: firstStartById.get(process.id)! - process.arrivalTime,
+      responseTime: firstStartTime - process.arrivalTime,
     }
   })
   const makespan = timeline[timeline.length - 1]?.end ?? 0

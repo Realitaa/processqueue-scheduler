@@ -44,14 +44,14 @@ export function buildRoundRobinChartSteps(
   const runs = result.runs ?? []
 
   // Replay queue-entry events to assign FIFO sequence numbers.
-  // Rule mirrors the domain scheduler: arrivals strictly inside a slice
-  // enqueue before its requeue; arrivals exactly at slice end enqueue after.
+  // Rule mirrors the domain scheduler: arrivals up to and including
+  // slice end enqueue before that slice's requeue.
   const events: Omit<QueueEntryEvent, 'seq'>[] = []
   const lastRunByProcess = new Map<string, (typeof runs)[number]>()
   for (const run of runs) lastRunByProcess.set(run.process.id, run)
 
   processes.forEach((process, inputIndex) => {
-    events.push({ time: process.arrivalTime, processId: process.id, inputIndex, kindOrder: 2 })
+    events.push({ time: process.arrivalTime, processId: process.id, inputIndex, kindOrder: 1 })
   })
   for (const run of runs) {
     if (run.remainingAfter > 0) {
@@ -59,7 +59,7 @@ export function buildRoundRobinChartSteps(
         time: run.end,
         processId: run.process.id,
         inputIndex: run.inputIndex,
-        kindOrder: 1,
+        kindOrder: 2,
       })
     }
   }
@@ -76,6 +76,7 @@ export function buildRoundRobinChartSteps(
   }
 
   return buildPreemptiveChartSteps(processes, result, {
+    arrivalsBeforePreempt: true,
     orderReady: (ready, time) => orderByFifoSequence(ready, (id) => sequenceOfAt(id, time)),
     dispatchMessage: (process, start, resumed, remainingTime) => {
       if (!resumed) {

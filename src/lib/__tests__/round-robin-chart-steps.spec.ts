@@ -79,6 +79,41 @@ describe('Round Robin chart steps', () => {
     expect(laneOf('P1')).toBe(1)
   })
 
+  it('boundary arrivals are shown and queued ahead of the preempted process', () => {
+    const procs = [
+      process('p1', 'P1', 0, 5),
+      process('p2', 'P2', 1, 4),
+      process('p3', 'P3', 2, 2),
+      process('p4', 'P4', 3, 3),
+    ]
+    const built = buildRoundRobinChartSteps(procs, runRoundRobin(procs, 2), 2)
+    const arrival = built.steps.findIndex((s) => s.id === 'p3-arrival')
+    const expired = built.steps.findIndex((s) => s.message?.key === 'quantumExpired')
+    expect(arrival).toBeLessThan(expired)
+    const queue = projectSimulation(built.steps, expired + 1).queue
+    expect([...queue].sort((a, b) => a.lane - b.lane).map((s) => s.processId)).toEqual([
+      'P2',
+      'P3',
+      'P1',
+    ])
+  })
+
+  it('a boundary arrival that runs immediately never shows up in the queue', () => {
+    const procs = [process('p1', 'P1', 0, 6), process('p2', 'P2', 3, 1)]
+    const result = runRoundRobin(procs, 3)
+    const built = buildRoundRobinChartSteps(procs, result, 3)
+    for (let count = 0; count <= built.steps.length; count++) {
+      expect(projectSimulation(built.steps, count).queue.map((s) => s.processId)).not.toContain(
+        'P2',
+      )
+    }
+    const projected = projectSimulation(built.steps)
+    expect(projected.segments.map((s) => [s.processId, s.startTime, s.endTime])).toEqual(
+      result.timeline.map((s) => [s.label, s.start, s.end]),
+    )
+    expect(projected.pending.size).toBe(0)
+  })
+
   it('renders idle gaps as IDLE segments', () => {
     const procs = [process('p1', 'P1', 3, 2), process('p2', 'P2', 10, 4)]
     const built = buildRoundRobinChartSteps(procs, runRoundRobin(procs, 2), 2)

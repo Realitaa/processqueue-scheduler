@@ -17,6 +17,11 @@ export interface PreemptiveReadyEntry {
 
 export interface PreemptiveChartOptions {
   /**
+   * Show arrivals before a preemption at the same instant. Round Robin needs
+   * this because boundary arrivals queue ahead of the preempted process.
+   */
+  arrivalsBeforePreempt?: boolean
+  /**
    * Orders waiting processes for Ready Queue lanes and dispatch info.
    * `remainingTime` is remaining burst at that moment.
    */
@@ -147,9 +152,17 @@ export function buildPreemptiveChartSteps(
     }
   }
 
-  events.sort(
-    (a, b) => a.time - b.time || EVENT_ORDER[a.type] - EVENT_ORDER[b.type] || a.order - b.order,
+  const preemptTimes = new Set(
+    options.arrivalsBeforePreempt
+      ? runs.filter((run) => !isLastRun(run)).map((run) => run.end)
+      : [],
   )
+  const eventRank = (event: ChartEvent) =>
+    event.type === 'arrival' && preemptTimes.has(event.time)
+      ? EVENT_ORDER.preempt - 0.5
+      : EVENT_ORDER[event.type]
+
+  events.sort((a, b) => a.time - b.time || eventRank(a) - eventRank(b) || a.order - b.order)
 
   const steps: ChartSimulationStep[] = []
   const infoSteps: SimulationStep[] = []
@@ -159,6 +172,8 @@ export function buildPreemptiveChartSteps(
   const startedCountById = new Map<string, number>()
   const queueEntryTimeById = new Map<string, number>()
   const completedProcesses = new Set<string>()
+  /** Arrived straight onto the main timeline but not dispatched yet. */
+  const pendingOnMain = new Set<string>()
   let currentRun: TimelineSlice | null = null
   let idleSeq = 0
 
@@ -172,6 +187,7 @@ export function buildPreemptiveChartSteps(
       if (process.arrivalTime > time) continue
       if (!arrivedIds.has(process.id)) continue
       if (completedProcesses.has(process.id)) continue
+      if (pendingOnMain.has(process.id)) continue
       if (currentRun && currentRun.process.id === process.id) continue
       if (excludeStartingAtTime && startingAt.get(time)?.has(process.id)) continue
       entries.push({
@@ -258,6 +274,7 @@ export function buildPreemptiveChartSteps(
       const atDispatchInstant = process.arrivalTime === run.start
 
       if (cpuFree || atDispatchInstant) {
+        if (!startedCountById.has(process.id)) pendingOnMain.add(process.id)
         push(
           {
             id: `${process.id}-arrival`,
@@ -373,6 +390,7 @@ export function buildPreemptiveChartSteps(
 
     if (event.type === 'dispatch') {
       const resumed = !isFirstRun(run)
+      pendingOnMain.delete(process.id)
       startedCountById.set(process.id, (startedCountById.get(process.id) ?? 0) + 1)
       remainingById.set(process.id, run.end - run.start + run.remainingAfter)
       currentRun = run

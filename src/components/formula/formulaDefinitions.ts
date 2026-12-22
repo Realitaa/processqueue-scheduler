@@ -4,7 +4,13 @@ export type MetricKey = 'turnaroundTime' | 'waitingTime' | 'responseTime'
 
 export type FormulaKey = MetricKey | `average${Capitalize<MetricKey>}`
 
-export type ResultColumnKey = 'label' | 'arrivalTime' | 'burstTime' | 'completionTime' | MetricKey
+export type ResultColumnKey =
+  | 'label'
+  | 'arrivalTime'
+  | 'burstTime'
+  | 'firstStartTime'
+  | 'completionTime'
+  | MetricKey
 
 export interface FormulaDefinition {
   key: FormulaKey
@@ -46,10 +52,9 @@ export const FORMULA_DEFINITIONS: FormulaDefinition[] = [
     symbol: 'RT',
     nameKey: 'response',
     descriptionKey: 'responseDescription',
-    expression: String.raw`RT = (CT - BT) - AT`,
-    sources: ['completionTime', 'burstTime', 'arrivalTime'],
-    substitution: ([ct, bt, at]) =>
-      ct !== undefined && bt !== undefined && at !== undefined ? `(${ct} - ${bt}) - ${at}` : null,
+    expression: String.raw`RT = ST - AT`,
+    sources: ['firstStartTime', 'arrivalTime'],
+    substitution: ([st, at]) => (st !== undefined && at !== undefined ? `${st} - ${at}` : null),
   },
   {
     key: 'averageTurnaroundTime',

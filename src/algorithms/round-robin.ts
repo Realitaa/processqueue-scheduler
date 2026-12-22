@@ -12,9 +12,9 @@ function average(values: number[]): number {
 /**
  * Round Robin. Each ready process runs for at most `timeQuantum` units;
  * if it still has remaining burst it rejoins the back of the FIFO Ready
- * Queue. Arrivals during a slice enqueue at their arrival time, ahead of
- * the slice's requeue; arrivals exactly at slice end enqueue after the
- * requeue, keeping the rotation deterministic.
+ * Queue. Arrivals up to and including the slice end enqueue ahead of the
+ * slice's requeue, so a process arriving exactly at quantum expiry is served
+ * before the process that was just preempted.
  */
 export function runRoundRobin(
   processes: readonly ProcessRow[],
@@ -40,10 +40,10 @@ export function runRoundRobin(
   let segmentCounter = 0
   let completed = 0
 
-  function enqueueArrivals(upTo: number, inclusive = true) {
+  function enqueueArrivals(upTo: number) {
     while (arrivalIndex < byArrival.length) {
       const arrival = byArrival[arrivalIndex]!.process.arrivalTime
-      if (inclusive ? arrival > upTo : arrival >= upTo) break
+      if (arrival > upTo) break
       ready.push(byArrival[arrivalIndex]!)
       arrivalIndex++
     }
@@ -91,9 +91,8 @@ export function runRoundRobin(
       cpuState: 'dispatch',
     })
 
-    // Arrivals strictly inside the slice join ahead of the requeue;
-    // arrivals exactly at slice end join after it.
-    enqueueArrivals(end, false)
+    // Arrivals up to and including slice end join ahead of the requeue.
+    enqueueArrivals(end)
 
     if (remainingAfter <= 0) {
       completionById.set(process.id, end)
@@ -107,7 +106,6 @@ export function runRoundRobin(
         cpuState: 'dispatch',
       })
     }
-    enqueueArrivals(end, true)
   }
 
   if (steps.length > 0) {
@@ -117,15 +115,17 @@ export function runRoundRobin(
   const results: ProcessResult[] = processes.map((process) => {
     const completionTime = completionById.get(process.id)!
     const turnaroundTime = completionTime - process.arrivalTime
+    const firstStartTime = firstStartById.get(process.id)!
     return {
       id: process.id,
       label: process.label,
       arrivalTime: process.arrivalTime,
       burstTime: process.burstTime,
+      firstStartTime,
       completionTime,
       turnaroundTime,
       waitingTime: turnaroundTime - process.burstTime,
-      responseTime: firstStartById.get(process.id)! - process.arrivalTime,
+      responseTime: firstStartTime - process.arrivalTime,
     }
   })
   const makespan = timeline[timeline.length - 1]?.end ?? 0

@@ -51,6 +51,8 @@ export interface ProcessResult {
   label: string
   arrivalTime: number
   burstTime: number
+  /** First moment the process receives the CPU (ST). */
+  firstStartTime: number
   completionTime: number
   turnaroundTime: number
   waitingTime: number

@@ -118,6 +118,7 @@ export function runNonpreemptive(
       label: running.label,
       arrivalTime: running.arrivalTime,
       burstTime: running.burstTime,
+      firstStartTime: start,
       completionTime,
       turnaroundTime: completionTime - running.arrivalTime,
       waitingTime: start - running.arrivalTime,

@@ -43,14 +43,14 @@ describe('runRoundRobin', () => {
     ])
   })
 
-  it('arrival exactly at quantum expiry enqueues after requeue', () => {
+  it('arrival exactly at quantum expiry enqueues before requeue', () => {
     const result = runRoundRobin([process('p1', 'P1', 0, 6), process('p2', 'P2', 3, 1)], 3)
-    // t3: P1 quantum expires, requeues; P2 arrival same instant queues behind P1.
-    // P1 3-6 done (remaining 3 = quantum), then P2 6-7.
+    // t3: P1 quantum expires, but P2 arrives at the same instant and queues first.
+    // P2 3-4 done, then P1 4-7.
     expect(result.timeline.map((s) => [s.label, s.start, s.end])).toEqual([
       ['P1', 0, 3],
-      ['P1', 3, 6],
-      ['P2', 6, 7],
+      ['P2', 3, 4],
+      ['P1', 4, 7],
     ])
   })
 
@@ -61,10 +61,8 @@ describe('runRoundRobin', () => {
       process('p3', 'P3', 2, 2),
     ]
     const result = runRoundRobin(processes, 2)
-    // P1 0-2, P2 2-4 (P3 arrived t2 at slice end -> queues after P1 requeue? P1 requeued at 2,
-    // P3 arrival at 2 joins after, so queue: P1? no wait: running P2 dispatched at 2 from queue
-    // state [P1(requeued t2), P3(arrived t2)] -> P1 first at t4.
-    expect(result.timeline.map((s) => s.label)).toEqual(['P1', 'P2', 'P1', 'P3', 'P2'])
+    // t2: P3 arrives at slice end and queues before P1's requeue -> [P2, P3, P1].
+    expect(result.timeline.map((s) => s.label)).toEqual(['P1', 'P2', 'P3', 'P1', 'P2'])
   })
 
   it('quantum larger than all bursts degenerates to FCFS order', () => {
@@ -129,6 +127,45 @@ describe('runRoundRobin', () => {
       'P2',
     ])
     expect(runRoundRobin(processes, Number.NaN).runs.length).toBe(4)
+  })
+
+  it('matches lecture example 1: simultaneous arrivals, quantum 3', () => {
+    const result = runRoundRobin(
+      [
+        process('p1', 'P1', 0, 10),
+        process('p2', 'P2', 0, 5),
+        process('p3', 'P3', 0, 8),
+        process('p4', 'P4', 0, 6),
+      ],
+      3,
+    )
+    expect(result.timeline.map((s) => `${s.label}@${s.start}`).join(' ')).toBe(
+      'P1@0 P2@3 P3@6 P4@9 P1@12 P2@15 P3@17 P4@20 P1@23 P3@26 P1@28',
+    )
+    expect(result.results.map((r) => r.completionTime)).toEqual([29, 17, 28, 23])
+    expect(result.results.map((r) => r.turnaroundTime)).toEqual([29, 17, 28, 23])
+    expect(result.results.map((r) => r.waitingTime)).toEqual([19, 12, 20, 17])
+    expect(result.averages).toMatchObject({ turnaroundTime: 24.25, waitingTime: 17 })
+  })
+
+  it('matches lecture example 2: staggered arrivals, quantum 2', () => {
+    const result = runRoundRobin(
+      [
+        process('p1', 'P1', 0, 5),
+        process('p2', 'P2', 1, 4),
+        process('p3', 'P3', 2, 2),
+        process('p4', 'P4', 3, 3),
+      ],
+      2,
+    )
+    expect(result.timeline.map((s) => `${s.label}@${s.start}`).join(' ')).toBe(
+      'P1@0 P2@2 P3@4 P1@6 P4@8 P2@10 P1@12 P4@13',
+    )
+    expect(result.results.map((r) => r.completionTime)).toEqual([13, 12, 6, 14])
+    expect(result.results.map((r) => r.turnaroundTime)).toEqual([13, 11, 4, 11])
+    expect(result.results.map((r) => r.waitingTime)).toEqual([8, 7, 2, 8])
+    expect(result.results.map((r) => r.responseTime)).toEqual([0, 1, 2, 5])
+    expect(result.averages).toEqual({ turnaroundTime: 9.75, waitingTime: 6.25, responseTime: 2 })
   })
 
   it('metrics: WT = TAT - BT for all results, averages are means', () => {

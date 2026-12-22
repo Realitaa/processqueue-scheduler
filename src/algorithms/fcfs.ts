@@ -88,6 +88,7 @@ export function runFcfs(processes: readonly ProcessRow[]): FcfsResult {
       label: running.label,
       arrivalTime: running.arrivalTime,
       burstTime: running.burstTime,
+      firstStartTime: start,
       completionTime,
       turnaroundTime: completionTime - running.arrivalTime,
       waitingTime: start - running.arrivalTime,
