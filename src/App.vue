@@ -10,20 +10,12 @@ import { useSettingsDialog } from '@/composables/useSettingsDialog'
 
 import { useSchedulerConfiguration } from '@/composables/useSchedulerConfiguration'
 import { useSimulationPlayback } from '@/composables/useSimulationPlayback'
-import { runFcfs } from '@/algorithms/fcfs'
-import { runHrn } from '@/algorithms/hrn'
-import { runPriorityNonpreemptive } from '@/algorithms/priority-nonpreemptive'
-import { runPriorityPreemptive } from '@/algorithms/priority-preemptive'
-import { runSjfNonpreemptive } from '@/algorithms/sjf-nonpreemptive'
-import { runSjfPreemptive } from '@/algorithms/sjf-preemptive'
-import { runRoundRobin } from '@/algorithms/round-robin'
-import { buildFcfsChartSteps } from '@/lib/fcfs-chart-steps'
-import { buildHrnChartSteps } from '@/lib/hrn-chart-steps'
-import { buildPriorityNonpreemptiveChartSteps } from '@/lib/priority-nonpreemptive-chart-steps'
-import { buildPriorityPreemptiveChartSteps } from '@/lib/priority-preemptive-chart-steps'
-import { buildSjfNonpreemptiveChartSteps } from '@/lib/sjf-nonpreemptive-chart-steps'
-import { buildSjfPreemptiveChartSteps } from '@/lib/sjf-preemptive-chart-steps'
-import { buildRoundRobinChartSteps } from '@/lib/round-robin-chart-steps'
+import { usePredictionMode } from '@/composables/usePredictionMode'
+import { runSchedule } from '@/algorithms'
+import { findMatchingCase, getLearningCase, type LearningCaseId } from '@/data/learningCases'
+import { buildChartScenario, type ChartScenario } from '@/lib/chart-scenario'
+import { compareAlgorithms } from '@/lib/comparison'
+import { buildDecisionPoints, latestDecision } from '@/lib/prediction'
 import type { GanttChartExpose } from '@/types/gantt'
 
 const { t } = useI18n()
@@ -37,62 +29,89 @@ const layoutRef = ref<
   InstanceType<typeof DesktopLayout> | InstanceType<typeof MobileLayout> | null
 >(null)
 
-const playback = useSimulationPlayback(() => layoutRef.value?.getChart() ?? null)
+const playback = useSimulationPlayback(
+  () => layoutRef.value?.getChart() ?? null,
+  (index): boolean => prediction.shouldStop(index),
+)
 
-const scheduleResult = computed(() => {
-  if (!config.isConfigurationValid.value) return null
-  switch (config.algorithmId.value) {
-    case 'fcfs':
-      return runFcfs(config.processes.value)
-    case 'sjf-nonpreemptive':
-      return runSjfNonpreemptive(config.processes.value)
-    case 'sjf-preemptive':
-      return runSjfPreemptive(config.processes.value)
-    case 'priority-nonpreemptive':
-      return runPriorityNonpreemptive(config.processes.value)
-    case 'priority-preemptive':
-      return runPriorityPreemptive(config.processes.value)
-    case 'hrn':
-      return runHrn(config.processes.value)
-    case 'round-robin':
-      return runRoundRobin(config.processes.value, config.timeQuantum.value)
-    default:
-      return null
-  }
-})
+const scheduleResult = computed(() =>
+  config.isConfigurationValid.value
+    ? runSchedule(config.algorithmId.value, config.processes.value, config.timeQuantum.value)
+    : null,
+)
 
-const chartScenario = computed(() => {
-  const result = scheduleResult.value
-  if (!result) return { steps: [], infoSteps: [] }
-  switch (config.algorithmId.value) {
-    case 'fcfs':
-      return buildFcfsChartSteps(config.processes.value, result)
-    case 'sjf-nonpreemptive':
-      return buildSjfNonpreemptiveChartSteps(config.processes.value, result)
-    case 'sjf-preemptive':
-      return buildSjfPreemptiveChartSteps(
+const chartScenario = computed<ChartScenario>(() =>
+  scheduleResult.value
+    ? buildChartScenario(
+        config.algorithmId.value,
         config.processes.value,
-        result as ReturnType<typeof runSjfPreemptive>,
-      )
-    case 'priority-nonpreemptive':
-      return buildPriorityNonpreemptiveChartSteps(config.processes.value, result)
-    case 'priority-preemptive':
-      return buildPriorityPreemptiveChartSteps(
-        config.processes.value,
-        result as ReturnType<typeof runPriorityPreemptive>,
-      )
-    case 'hrn':
-      return buildHrnChartSteps(config.processes.value, result)
-    case 'round-robin':
-      return buildRoundRobinChartSteps(
-        config.processes.value,
-        result as ReturnType<typeof runRoundRobin>,
+        scheduleResult.value,
         config.timeQuantum.value,
       )
-    default:
-      return { steps: [], infoSteps: [] }
-  }
-})
+    : { steps: [], infoSteps: [] },
+)
+
+const decisionPoints = computed(() =>
+  scheduleResult.value
+    ? buildDecisionPoints(
+        scheduleResult.value.decisions,
+        scheduleResult.value.timeline,
+        chartScenario.value.steps,
+        chartScenario.value.infoSteps,
+      )
+    : [],
+)
+
+const prediction = usePredictionMode(decisionPoints, playback.stepIndex, playback.stepCount)
+
+const visibleDecision = computed(() =>
+  latestDecision(decisionPoints.value, playback.stepIndex.value),
+)
+
+const comparison = computed(() =>
+  config.isConfigurationValid.value
+    ? compareAlgorithms(config.processes.value, config.timeQuantum.value)
+    : [],
+)
+
+const activeCaseId = computed(() => findMatchingCase(config.processes.value)?.id ?? null)
+const confirmCaseLoad = computed(
+  () => config.inputMode.value === 'interactive' && activeCaseId.value === null,
+)
+
+function loadCase(id: LearningCaseId) {
+  const item = getLearningCase(id)
+  config.setAlgorithm(item.algorithmId)
+  config.replaceProcesses(item.processes)
+  if (item.timeQuantum) config.setTimeQuantum(item.timeQuantum)
+  if (item.startsPrediction) prediction.setEnabled(true)
+  // Reloading the case that is already open changes no input, so rewind here.
+  playback.reset()
+}
+
+function togglePrediction(enabled: boolean) {
+  prediction.setEnabled(enabled)
+  playback.reset()
+}
+
+function resumeWhenReady() {
+  if (!prediction.isBlocked.value) playback.play()
+}
+
+function skipPrediction() {
+  prediction.skip()
+  resumeWhenReady()
+}
+
+function continuePrediction() {
+  prediction.dismissFeedback()
+  resumeWhenReady()
+}
+
+function restartPrediction() {
+  prediction.clear()
+  playback.reset()
+}
 
 const results = computed(() => scheduleResult.value?.results ?? [])
 const averages = computed(
@@ -122,6 +141,7 @@ watch(
 
 async function handleReset() {
   config.resetConfiguration()
+  prediction.setEnabled(false)
   await nextTick()
   playback.loadScenario(chartScenario.value.steps, chartScenario.value.infoSteps)
 }
@@ -160,6 +180,17 @@ void getChart
       :is-playing="playback.isPlaying.value"
       :can-go-previous="playback.canGoPrevious.value"
       :can-go-next="playback.canGoNext.value"
+      :prediction="prediction.view.value"
+      :decision="visibleDecision"
+      :comparison="comparison"
+      :active-case-id="activeCaseId"
+      :confirm-case-load="confirmCaseLoad"
+      @load-case="loadCase"
+      @toggle-prediction="togglePrediction"
+      @answer-prediction="prediction.answer"
+      @skip-prediction="skipPrediction"
+      @continue-prediction="continuePrediction"
+      @restart-prediction="restartPrediction"
       @update:algorithm-id="config.setAlgorithm"
       @update:input-mode="config.setInputMode"
       @update:process-count="config.setProcessCount"
@@ -203,6 +234,17 @@ void getChart
       :is-playing="playback.isPlaying.value"
       :can-go-previous="playback.canGoPrevious.value"
       :can-go-next="playback.canGoNext.value"
+      :prediction="prediction.view.value"
+      :decision="visibleDecision"
+      :comparison="comparison"
+      :active-case-id="activeCaseId"
+      :confirm-case-load="confirmCaseLoad"
+      @load-case="loadCase"
+      @toggle-prediction="togglePrediction"
+      @answer-prediction="prediction.answer"
+      @skip-prediction="skipPrediction"
+      @continue-prediction="continuePrediction"
+      @restart-prediction="restartPrediction"
       @update:algorithm-id="config.setAlgorithm"
       @update:input-mode="config.setInputMode"
       @update:process-count="config.setProcessCount"

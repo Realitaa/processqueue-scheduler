@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import type { LearningCaseId } from '@/data/learningCases'
+import type { ComparisonRow } from '@/lib/comparison'
+import type { PredictionView } from '@/composables/usePredictionMode'
 import type { PlaybackSpeed } from '@/composables/useSimulationPlayback'
 import type { ChartSimulationStep, ScenarioMessage } from '@/types/simulation'
 import type { GanttChartExpose } from '@/types/gantt'
@@ -6,6 +9,7 @@ import type {
   AlgorithmId,
   InputMode,
   ProcessRow,
+  SchedulingDecision,
   SimulationStatus,
   SimulationStep,
   ProcessResult,
@@ -46,6 +50,11 @@ defineProps<{
   isPlaying: boolean
   canGoPrevious: boolean
   canGoNext: boolean
+  prediction: PredictionView
+  decision: SchedulingDecision | null
+  comparison: ComparisonRow[]
+  activeCaseId: LearningCaseId | null
+  confirmCaseLoad: boolean
 }>()
 
 const emit = defineEmits<{
@@ -64,6 +73,12 @@ const emit = defineEmits<{
   (event: 'previous'): void
   (event: 'next'): void
   (event: 'seek', index: number): void
+  (event: 'loadCase', id: LearningCaseId): void
+  (event: 'togglePrediction', enabled: boolean): void
+  (event: 'answerPrediction', id: string): void
+  (event: 'skipPrediction'): void
+  (event: 'continuePrediction'): void
+  (event: 'restartPrediction'): void
   (event: 'update:speed', value: PlaybackSpeed): void
 }>()
 
@@ -171,6 +186,8 @@ const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounde
       >
         <SimulationPlayground
           ref="simulationRef"
+          :algorithm-id="algorithmId"
+          :prediction="prediction"
           :status="status"
           :step="step"
           :steps="steps"
@@ -188,6 +205,12 @@ const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounde
           @reset="emit('reset')"
           @previous="emit('previous')"
           @next="emit('next')"
+          @seek="emit('seek', $event)"
+          @toggle-prediction="emit('togglePrediction', $event)"
+          @answer-prediction="emit('answerPrediction', $event)"
+          @skip-prediction="emit('skipPrediction')"
+          @continue-prediction="emit('continuePrediction')"
+          @restart-prediction="emit('restartPrediction')"
           @update:speed="emit('update:speed', $event)"
           @hide="hidePlayground"
         />
@@ -225,6 +248,15 @@ const sectionCardClass = cn('bg-card text-card-foreground ring-primary/30 rounde
 
       <section :class="cn(sectionCardClass, 'mx-1 flex flex-col gap-6')">
         <EducationalContent
+          :processes="processes"
+          :time-quantum="timeQuantum"
+          :decision="decision"
+          :comparison="comparison"
+          :active-case-id="activeCaseId"
+          :confirm-case-load="confirmCaseLoad"
+          :revealed="prediction.revealed"
+          @load-case="emit('loadCase', $event)"
+          @select-algorithm="emit('update:algorithmId', $event)"
           :algorithm-id="algorithmId"
           :results="results"
           :averages="averages"

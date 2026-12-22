@@ -13,9 +13,13 @@ const QUEUE_MS = 450
  * Playback over the backup imperative chart engine.
  *
  * `chartRef` must resolve to the live `GanttChart` expose. Callers load new
- * steps with `loadScenario`; any load resets step index to 0.
+ * steps with `loadScenario`; any load resets step index to 0. `shouldStop`
+ * may end continuous playback before the step at the given index.
  */
-export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
+export function useSimulationPlayback(
+  chartRef: () => GanttChartExpose | null,
+  shouldStop?: (index: number) => boolean,
+) {
   const manager = useAlgorithmManager(chartRef)
 
   const speed = ref<PlaybackSpeed>(1)
@@ -43,6 +47,8 @@ export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
     return { time: 0, runningLabel: null, readyQueue: [], cpuState: 'idle' }
   })
 
+  const stepCount = computed(() => manager.steps.value.length)
+
   const canGoPrevious = computed(() => manager.stepIndex.value > 0)
   const canGoNext = computed(() => manager.stepIndex.value < manager.steps.value.length)
   const isPlaying = computed(() => manager.status.value === 'playing')
@@ -62,10 +68,10 @@ export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
 
   function play() {
     if (status.value === 'completed' || manager.stepIndex.value >= manager.steps.value.length) {
-      void manager.reset().then(() => manager.play())
+      void manager.reset().then(() => manager.play(shouldStop))
       return
     }
-    void manager.play()
+    void manager.play(shouldStop)
   }
 
   function pause() {
@@ -107,6 +113,7 @@ export function useSimulationPlayback(chartRef: () => GanttChartExpose | null) {
   return {
     status,
     stepIndex,
+    stepCount,
     speed,
     currentStep,
     canGoPrevious,

@@ -78,7 +78,9 @@ export function runRoundRobin(
       kind: 'dispatch',
       chosenId: ready[0]!.process.id,
       runningId: null,
-      candidates: ready.map((entry) => toCandidate(entry.process, currentTime, remainingById.get(entry.process.id))),
+      candidates: ready.map((entry) =>
+        toCandidate(entry.process, currentTime, remainingById.get(entry.process.id)),
+      ),
     })
     const running = ready.shift()!
     const process = running.process

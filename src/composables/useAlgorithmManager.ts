@@ -307,7 +307,8 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
     steps.value = [...steps.value, ...input.map(copyStep)]
   }
 
-  async function play(): Promise<void> {
+  /** `shouldStop` is asked before each step; returning true ends playback there. */
+  async function play(shouldStop?: (index: number) => boolean): Promise<void> {
     if (status.value === 'paused') return resume()
     if (playback) return playback
     const token = generation
@@ -319,7 +320,7 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
         await prior
         while (current(token) && stepIndex.value < steps.value.length) {
           await waitWhilePaused(token)
-          if (!current(token)) break
+          if (!current(token) || shouldStop?.(stepIndex.value)) break
           await runStep(steps.value[stepIndex.value]!, token, false)
         }
       } catch (error) {

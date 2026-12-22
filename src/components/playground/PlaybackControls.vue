@@ -13,6 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 const props = defineProps<{
   isPlaying: boolean
   isBusy?: boolean
+  /** True while a prediction must be answered before playback can move on. */
+  isBlocked?: boolean
   canGoPrevious: boolean
   canGoNext: boolean
   speed: PlaybackSpeed
@@ -102,7 +104,7 @@ onUnmounted(() => {
       <Button
         :variant="props.isPlaying ? 'secondary' : 'default'"
         size="sm"
-        :disabled="props.isBusy && !props.isPlaying"
+        :disabled="(props.isBusy || props.isBlocked) && !props.isPlaying"
         @click="emit('toggle')"
       >
         <Pause v-if="props.isPlaying" data-icon="inline-start" />
@@ -146,7 +148,7 @@ onUnmounted(() => {
           <Button
             variant="ghost"
             size="icon-sm"
-            :disabled="!props.canGoNext || props.isBusy"
+            :disabled="!props.canGoNext || props.isBusy || props.isBlocked"
             :aria-label="t('controls.next')"
             @click="emit('next')"
           >

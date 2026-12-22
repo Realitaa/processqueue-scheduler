@@ -198,6 +198,147 @@ export default {
     },
     empty: 'Belum ada data proses untuk ditampilkan.',
   },
+  decision: {
+    title: 'Mengapa proses ini?',
+    empty: 'Jalankan simulasi untuk melihat alasan di balik setiap keputusan penjadwal.',
+    atTime: 'Keputusan pada {time}ms',
+    candidates: 'Proses yang dibandingkan',
+    chosen: 'Terpilih',
+    columns: {
+      process: 'Proses',
+      arrivalTime: 'Kedatangan',
+      burstTime: 'Burst',
+      remainingTime: 'Sisa burst',
+      priority: 'Prioritas',
+      responseRatio: 'Response ratio',
+      queuePosition: 'Posisi antrean',
+    },
+    only: '{label} mendapat CPU karena hanya proses itu yang siap.',
+    lead: {
+      dispatch: '{label} mendapat CPU',
+      keeps: '{label} tetap memegang CPU',
+      preempts: '{label} mengambil alih CPU dari {running}',
+    },
+    because: {
+      arrivalTime: 'karena tiba paling awal, yaitu pada {value}ms.',
+      burstTime: 'karena burst time {value}ms adalah yang terpendek.',
+      remainingTime: 'karena sisa burst {value}ms adalah yang terpendek.',
+      priority: 'karena prioritas {value} adalah yang tertinggi (angka lebih kecil menang).',
+      responseRatio: 'karena response ratio {value} adalah yang terbesar.',
+      queuePosition: 'karena berada paling depan di ready queue.',
+    },
+    tie: 'Nilainya seri dengan {others}, jadi ditentukan oleh urutan kedatangan, lalu urutan input.',
+    keepsTie:
+      'Nilainya seri dengan {others}, dan nilai seri tidak menghentikan proses yang sedang berjalan.',
+  },
+  prediction: {
+    toggle: 'Mode Prediksi',
+    questionDispatch: 'Pada {time}ms CPU membutuhkan proses berikutnya. Proses mana yang berjalan?',
+    questionArrival:
+      '{running} sedang berjalan saat {arrivals} tiba pada {time}ms. Proses mana yang memegang CPU setelahnya?',
+    details: {
+      arrivalTime: 'AT {value}',
+      burstTime: 'BT {value}',
+      remainingTime: 'sisa {value}ms',
+      priority: 'prioritas {value}',
+    },
+    skip: 'Lewati',
+    continue: 'Lanjutkan',
+    correct: 'Tepat!',
+    incorrect: 'Belum tepat. Anda memilih {label}.',
+    summary: 'Anda menebak {correct} dari {total} keputusan dengan benar.',
+    noQuestions:
+      'Kumpulan proses ini tidak pernah memberi penjadwal pilihan. Coba proses yang waktunya lebih bertumpuk.',
+    skipped: 'Tidak dijawab: {count}.',
+    review: 'Tinjau jawaban yang salah:',
+    reviewAt: 'Tinjau keputusan pada {time}ms',
+    restart: 'Ulangi',
+    hiddenTitle: 'Hasil disembunyikan sementara',
+    hidden:
+      'Mode Prediksi menampilkan perhitungan dan perbandingan setelah simulasi selesai, supaya jawabannya tidak terlihat lebih dulu.',
+  },
+  goals: {
+    title: 'Tujuan belajar',
+    intro: 'Setelah mempelajari algoritma ini, Anda diharapkan mampu:',
+  },
+  comparison: {
+    title: 'Bandingkan algoritma',
+    description: 'Semua algoritma dijalankan pada proses Anda saat ini.',
+    show: 'Tampilkan perbandingan',
+    hide: 'Sembunyikan perbandingan',
+    algorithm: 'Algoritma',
+    metrics: {
+      turnaroundTime: 'Rerata TAT',
+      waitingTime: 'Rerata WT',
+      responseTime: 'Rerata RT',
+      contextSwitches: 'Context switch',
+    },
+    best: 'terendah',
+    current: 'Dipilih',
+    open: 'Simulasikan {name}',
+    legend: 'menandai nilai terendah di tiap kolom. Round Robin memakai time quantum {quantum}.',
+    priorities: 'Algoritma prioritas memakai: {list}.',
+  },
+  cases: {
+    title: 'Studi kasus',
+    description: 'Muat kumpulan proses yang sudah disiapkan dan amati apa yang ditunjukkannya.',
+    observe: 'Yang perlu diamati',
+    reflect: 'Pertanyaan refleksi',
+    confirmTitle: 'Ganti proses Anda?',
+    confirmDescription:
+      'Memuat kasus ini mengganti proses yang Anda masukkan. Tindakan ini tidak dapat dibatalkan.',
+    confirmAction: 'Muat kasus',
+    items: {
+      rrSimultaneous: {
+        title: 'RR: datang bersamaan',
+        observe:
+          'Dengan quantum 3, tidak ada proses yang menguasai CPU. Proses yang belum selesai kembali ke belakang antrean.',
+        reflect: 'P2 memiliki burst terpendek. Mengapa tetap menunggu 12ms?',
+      },
+      rrStaggered: {
+        title: 'RR: datang bertahap',
+        observe: 'Pada 2ms, P3 tiba tepat saat quantum P1 habis. P3 masuk antrean sebelum P1.',
+        reflect: 'Bagaimana urutannya berubah jika P1 masuk antrean lebih dulu?',
+      },
+      rrExercise: {
+        title: 'RR: latihan mandiri',
+        observe: 'Mode Prediksi aktif. Tentukan sendiri setiap giliran sebelum menjawab.',
+        reflect: 'Hitung CT, TAT, WT, dan RT di kertas, lalu cocokkan dengan tabel hasil.',
+      },
+      rrSmallQuantum: {
+        title: 'Quantum terlalu kecil atau besar',
+        observe:
+          'Quantum 1 membuat CPU berganti proses hampir setiap milidetik. Ubah menjadi 10: urutannya sama dengan FCFS.',
+        reflect: 'Jika setiap context switch memakan 1ms, quantum berapa yang Anda pilih?',
+      },
+      convoy: {
+        title: 'Efek konvoi',
+        observe:
+          'P1 membutuhkan 24ms, sehingga dua proses pendek menunggu di belakangnya. Rata-rata waktu tunggunya 17ms.',
+        reflect:
+          'Ganti ke SJF. Mengapa rata-ratanya turun menjadi 3ms padahal total pekerjaannya sama?',
+      },
+      sjfPreemption: {
+        title: 'Menyela demi proses pendek',
+        observe:
+          'P2 tiba pada 1ms dan butuh 4ms, sedangkan P1 masih butuh 7ms. P2 mengambil alih CPU.',
+        reflect: 'P4 tiba pada 3ms dengan burst 5ms. Mengapa tidak menyela P2?',
+      },
+      starvation: {
+        title: 'Risiko starvation',
+        observe:
+          'P1 tiba paling awal, tetapi prioritasnya paling rendah. Setiap kedatangan baru menundanya, sehingga ia selesai paling akhir.',
+        reflect:
+          'Apa yang terjadi pada P1 jika proses penting terus berdatangan? Bagaimana aging membantu?',
+      },
+      hrnBalance: {
+        title: 'HRN: jalan tengah',
+        observe:
+          'Pada 6ms, P2 (burst 8) sudah menunggu lebih lama daripada P3 yang lebih pendek (burst 4). HRN memilih P2.',
+        reflect: 'Ganti ke SJF. Proses mana yang didahulukan sekarang, dan apakah itu lebih adil?',
+      },
+    },
+  },
   settings: {
     title: 'Pengaturan',
     description: 'Preferensi dan informasi aplikasi.',
@@ -227,6 +368,11 @@ export default {
     },
     content: {
       fcfs: {
+        goals: [
+          'Menentukan urutan eksekusi dari waktu kedatangan',
+          'Menghitung CT, TAT, WT, dan RT dari Gantt chart',
+          'Menjelaskan bagaimana satu proses panjang menyebabkan efek konvoi',
+        ],
         scenario:
           'Proses tiba di CPU sesuai urutan kedatangan, dan penjadwal melayaninya satu per satu.',
         explanation:
@@ -243,6 +389,11 @@ export default {
         ],
       },
       'sjf-nonpreemptive': {
+        goals: [
+          'Memilih proses berikutnya dengan membandingkan burst time',
+          'Menjelaskan mengapa mendahulukan proses pendek menurunkan rata-rata waktu tunggu',
+          'Mengenali kapan proses panjang berisiko starvation',
+        ],
         scenario: 'Proses pendek dilayani lebih dahulu, meskipun proses panjang tiba lebih awal.',
         explanation:
           'SJF non-preemptive memilih proses dengan waktu burst terpendek di antara proses yang sudah menunggu, lalu menjalankannya hingga selesai. Bila semua proses tersedia bersamaan, algoritma ini menghasilkan rata-rata waktu tunggu minimum.',
@@ -258,6 +409,11 @@ export default {
         ],
       },
       'sjf-preemptive': {
+        goals: [
+          'Menentukan apakah proses yang tiba menyela proses yang berjalan',
+          'Melacak sisa burst time setelah setiap penyelaan',
+          'Membandingkan hasilnya dengan SJF non-preemptive',
+        ],
         scenario: 'Penjadwal mengevaluasi ulang antrian siap setiap kali proses baru tiba.',
         explanation:
           'Dikenal juga sebagai Shortest Remaining Time First, penjadwal membandingkan sisa waktu burst proses yang berjalan dengan waktu burst proses yang baru tiba. Bila pendatang membutuhkan waktu lebih sedikit, proses berjalan di-preempt dan dikembalikan ke antrian siap.',
@@ -273,6 +429,11 @@ export default {
         ],
       },
       'priority-nonpreemptive': {
+        goals: [
+          'Memilih proses berikutnya berdasarkan nilai prioritas',
+          'Menjelaskan mengapa proses yang berjalan tidak pernah disela',
+          'Mengenali proses yang berisiko starvation',
+        ],
         scenario:
           'Setiap proses memiliki nilai prioritas, dan penjadwal melayani proses tersedia dengan prioritas tertinggi.',
         explanation:
@@ -289,6 +450,11 @@ export default {
         ],
       },
       'priority-preemptive': {
+        goals: [
+          'Menentukan kapan proses yang baru tiba mengambil alih CPU',
+          'Menjelaskan bagaimana starvation menimpa proses berprioritas rendah',
+          'Menjelaskan bagaimana aging mencegah starvation',
+        ],
         scenario: 'Proses yang tiba dapat langsung menyela pekerjaan berprioritas lebih rendah.',
         explanation:
           'Priority scheduling preemptive membandingkan prioritas setiap proses yang tiba dengan proses yang sedang berjalan. Bila pendatang berprioritas lebih tinggi, CPU langsung berpindah. Aging sering ditambahkan untuk mencegah starvation.',
@@ -304,6 +470,12 @@ export default {
         ],
       },
       'round-robin': {
+        goals: [
+          'Menjelaskan prinsip Round Robin dan sifat preemptive-nya',
+          'Menjelaskan ready queue, time quantum, dan pergantian proses',
+          'Menyusun Gantt chart serta menghitung CT, TAT, WT, dan RT',
+          'Menilai dampak ukuran quantum terhadap respons dan overhead',
+        ],
         scenario: 'Setiap proses memperoleh CPU paling lama satu time quantum per giliran.',
         explanation:
           'Round Robin memakai antrian siap melingkar. Penjadwal menjalankan proses di depan antrian selama satu time quantum, lalu memindahkannya ke belakang bila masih membutuhkan waktu. Proses yang tiba tepat saat quantum habis masuk antrean sebelum proses yang baru dihentikan. Pemilihan quantum menyeimbangkan responsivitas dan overhead context switch.',
@@ -319,6 +491,11 @@ export default {
         ],
       },
       hrn: {
+        goals: [
+          'Menghitung response ratio pada setiap keputusan',
+          'Menjelaskan mengapa rasio meningkat selama proses menunggu',
+          'Membandingkan HRN dengan FCFS dan SJF',
+        ],
         scenario:
           'Response ratio menyeimbangkan waktu tunggu dan waktu burst agar proses pendek maupun proses lama tetap terlayani.',
         explanation:

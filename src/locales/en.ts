@@ -194,6 +194,146 @@ export default {
     },
     empty: 'No process data to display yet.',
   },
+  decision: {
+    title: 'Why this process?',
+    empty: 'Start the simulation to see the reason behind each scheduling decision.',
+    atTime: 'Decision at {time}ms',
+    candidates: 'Processes compared',
+    chosen: 'Chosen',
+    columns: {
+      process: 'Process',
+      arrivalTime: 'Arrival',
+      burstTime: 'Burst',
+      remainingTime: 'Remaining',
+      priority: 'Priority',
+      responseRatio: 'Response ratio',
+      queuePosition: 'Queue position',
+    },
+    only: '{label} gets the CPU because it is the only ready process.',
+    lead: {
+      dispatch: '{label} gets the CPU',
+      keeps: '{label} keeps the CPU',
+      preempts: '{label} takes the CPU from {running}',
+    },
+    because: {
+      arrivalTime: 'because it arrived first, at {value}ms.',
+      burstTime: 'because its burst time of {value}ms is the shortest.',
+      remainingTime: 'because its remaining burst of {value}ms is the shortest.',
+      priority: 'because priority {value} is the highest (a smaller number wins).',
+      responseRatio: 'because its response ratio of {value} is the largest.',
+      queuePosition: 'because it is at the front of the ready queue.',
+    },
+    tie: 'It ties with {others}, so arrival order decides, then input order.',
+    keepsTie: 'It ties with {others}, and a tie never interrupts the running process.',
+  },
+  prediction: {
+    toggle: 'Prediction Mode',
+    questionDispatch: 'At {time}ms the CPU needs its next process. Which one runs?',
+    questionArrival:
+      '{running} is running when {arrivals} arrives at {time}ms. Which process holds the CPU next?',
+    details: {
+      arrivalTime: 'AT {value}',
+      burstTime: 'BT {value}',
+      remainingTime: '{value}ms left',
+      priority: 'priority {value}',
+    },
+    skip: 'Skip',
+    continue: 'Continue',
+    correct: 'Correct!',
+    incorrect: 'Not quite. You chose {label}.',
+    summary: 'You predicted {correct} of {total} decisions correctly.',
+    noQuestions:
+      'This process set never gives the scheduler a real choice. Try processes that overlap more.',
+    skipped: 'Unanswered: {count}.',
+    review: 'Review your mistakes:',
+    reviewAt: 'Review the decision at {time}ms',
+    restart: 'Try again',
+    hiddenTitle: 'Results are hidden for now',
+    hidden:
+      'Prediction Mode shows the calculations and comparison once the simulation is complete, so they do not give the answers away.',
+  },
+  goals: {
+    title: 'Learning goals',
+    intro: 'After exploring this algorithm, you should be able to:',
+  },
+  comparison: {
+    title: 'Compare algorithms',
+    description: 'Every algorithm run on your current processes.',
+    show: 'Show comparison',
+    hide: 'Hide comparison',
+    algorithm: 'Algorithm',
+    metrics: {
+      turnaroundTime: 'Avg TAT',
+      waitingTime: 'Avg WT',
+      responseTime: 'Avg RT',
+      contextSwitches: 'Context switches',
+    },
+    best: 'lowest',
+    current: 'Current',
+    open: 'Simulate {name}',
+    legend: 'marks the lowest value in each column. Round Robin uses a time quantum of {quantum}.',
+    priorities: 'Priority algorithms use: {list}.',
+  },
+  cases: {
+    title: 'Case studies',
+    description: 'Load a prepared process set and see what it demonstrates.',
+    observe: 'What to observe',
+    reflect: 'Think about it',
+    confirmTitle: 'Replace your processes?',
+    confirmDescription:
+      'Loading this case replaces the processes you entered. This cannot be undone.',
+    confirmAction: 'Load case',
+    items: {
+      rrSimultaneous: {
+        title: 'RR: arriving together',
+        observe:
+          'With a quantum of 3, no process keeps the CPU. An unfinished process returns to the back of the queue.',
+        reflect: 'P2 has the shortest burst. Why does it still wait 12ms?',
+      },
+      rrStaggered: {
+        title: 'RR: arriving over time',
+        observe:
+          'At 2ms, P3 arrives exactly when P1 uses up its quantum. P3 joins the queue before P1.',
+        reflect: 'How would the order change if P1 rejoined the queue first?',
+      },
+      rrExercise: {
+        title: 'RR: practice',
+        observe: 'Prediction Mode is on. Work out each turn yourself before you answer.',
+        reflect:
+          'Calculate CT, TAT, WT, and RT on paper, then compare them with the results table.',
+      },
+      rrSmallQuantum: {
+        title: 'Quantum too small or too large',
+        observe:
+          'A quantum of 1 makes the CPU switch process almost every millisecond. Now set it to 10: the order matches FCFS.',
+        reflect: 'If every context switch cost 1ms, which quantum would you choose?',
+      },
+      convoy: {
+        title: 'Convoy effect',
+        observe:
+          'P1 needs 24ms, so two short processes wait behind it. The average waiting time is 17ms.',
+        reflect: 'Switch to SJF. Why does the average drop to 3ms when the total work is the same?',
+      },
+      sjfPreemption: {
+        title: 'Interrupting for a short job',
+        observe: 'P2 arrives at 1ms needing 4ms, while P1 still needs 7ms. P2 takes over the CPU.',
+        reflect: 'P4 arrives at 3ms with a 5ms burst. Why does it not interrupt P2?',
+      },
+      starvation: {
+        title: 'Risk of starvation',
+        observe:
+          'P1 arrives first but has the lowest priority. Every new arrival pushes it back, so it finishes last.',
+        reflect:
+          'What would happen to P1 if important processes never stopped arriving? How would aging help?',
+      },
+      hrnBalance: {
+        title: 'HRN: a middle ground',
+        observe:
+          'At 6ms, P2 (burst 8) has waited longer than the shorter P3 (burst 4). HRN chooses P2.',
+        reflect: 'Switch to SJF. Which process goes first now, and is that fairer?',
+      },
+    },
+  },
   settings: {
     title: 'Settings',
     description: 'Application preferences and information.',
@@ -222,6 +362,11 @@ export default {
     },
     content: {
       fcfs: {
+        goals: [
+          'Determine the execution order from arrival times',
+          'Calculate CT, TAT, WT, and RT from the Gantt chart',
+          'Explain how one long process causes the convoy effect',
+        ],
         scenario:
           'Processes reach the CPU in arrival order, and the scheduler simply serves them one after another.',
         explanation:
@@ -238,6 +383,11 @@ export default {
         ],
       },
       'sjf-nonpreemptive': {
+        goals: [
+          'Choose the next process by comparing burst times',
+          'Explain why serving short jobs first lowers average waiting time',
+          'Identify when a long process risks starvation',
+        ],
         scenario: 'Short jobs are served first, even when a longer job arrived earlier.',
         explanation:
           'Non-preemptive SJF selects the process with the shortest burst time among those already waiting and runs it until completion. When all processes are available at the same time, it produces the minimum possible average waiting time.',
@@ -253,6 +403,11 @@ export default {
         ],
       },
       'sjf-preemptive': {
+        goals: [
+          'Decide whether an arrival interrupts the running process',
+          'Track remaining burst time after each interruption',
+          'Compare the result with non-preemptive SJF',
+        ],
         scenario: 'The scheduler re-evaluates the ready queue whenever a new process arrives.',
         explanation:
           'Also known as Shortest Remaining Time First, the scheduler compares the remaining burst time of the running process with the burst time of each arriving process. If the newcomer needs less time, the running process is preempted and returned to the ready queue.',
@@ -268,6 +423,11 @@ export default {
         ],
       },
       'priority-nonpreemptive': {
+        goals: [
+          'Choose the next process by priority value',
+          'Explain why a running process is never interrupted',
+          'Identify which processes are at risk of starvation',
+        ],
         scenario:
           'Each process carries a priority value, and the scheduler serves the highest-priority available process.',
         explanation:
@@ -284,6 +444,11 @@ export default {
         ],
       },
       'priority-preemptive': {
+        goals: [
+          'Decide when a new arrival takes over the CPU',
+          'Explain how starvation happens to low-priority processes',
+          'Describe how aging prevents starvation',
+        ],
         scenario: 'Arriving processes can immediately interrupt a lower-priority job.',
         explanation:
           'Preemptive priority scheduling compares the priority of every arriving process with the running one. When the newcomer has a higher priority, the CPU moves to it immediately. Aging is often added to prevent starvation.',
@@ -299,6 +464,12 @@ export default {
         ],
       },
       'round-robin': {
+        goals: [
+          'Explain the Round Robin principle and why it is preemptive',
+          'Describe the ready queue, time quantum, and process switching',
+          'Build a Gantt chart and calculate CT, TAT, WT, and RT',
+          'Assess how quantum size affects response and overhead',
+        ],
         scenario: 'Every process receives the CPU for at most one time quantum per turn.',
         explanation:
           'Round Robin keeps a circular ready queue. The scheduler dispatches the process at the front, runs it for the time quantum, then moves it to the back if it still needs more time. A process arriving exactly when the quantum expires joins the queue before the process that was just preempted. Choosing the quantum trades responsiveness against context-switch overhead.',
@@ -314,6 +485,11 @@ export default {
         ],
       },
       hrn: {
+        goals: [
+          'Calculate the response ratio at each decision',
+          'Explain why the ratio grows while a process waits',
+          'Compare HRN with FCFS and SJF',
+        ],
         scenario:
           'Response ratio balances waiting time against burst time so short and old processes both get attention.',
         explanation:

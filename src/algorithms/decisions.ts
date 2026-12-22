@@ -72,8 +72,7 @@ export function explainDecision(
   const criterion = SELECTION_CRITERIA[algorithmId]
   const value = criterionValue(criterion, decision, chosen)
   const tied = decision.candidates.filter(
-    (candidate) =>
-      candidate !== chosen && criterionValue(criterion, decision, candidate) === value,
+    (candidate) => candidate !== chosen && criterionValue(criterion, decision, candidate) === value,
   )
   const type =
     tied.length === 0 ? 'best' : decision.runningId === chosen.id ? 'keeps-running-tie' : 'tie'
