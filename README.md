@@ -47,7 +47,15 @@ decision the scheduler makes.
 - **Calculation results** — completion, turnaround, waiting, and response times
   per process plus averages. Hovering a metric cell shows its formula,
   substitution, and result, and outlines the cells used in the calculation.
-- **Two input modes** — Quick (process count stepper) and Interactive (editable
+- **Prediction Mode** — playback pauses before each real scheduling choice; pick
+  the next process, get feedback with the reason, and review your mistakes.
+- **"Why this process?"** — every decision explained with the values compared.
+- **Case studies** — one-click process sets for the convoy effect, starvation,
+  quantum size, and more, each with something to observe and think about.
+- **Algorithm comparison** — averages and context switches of all seven
+  algorithms on the same input.
+- **Learning goals** — what to take away from each algorithm.
+- **Two input modes** — Quick (random processes from a count) and Interactive (editable
   arrival/burst/priority table, 3–10 processes).
 - **CSV import** — upload a `.csv` file or paste CSV text. Download an
   algorithm-matched template, or copy the built-in prompt that asks an AI
@@ -68,6 +76,9 @@ decision the scheduler makes.
 | Round Robin | Yes (quantum) | Time quantum | FIFO rotation, at most one quantum per turn |
 | HRN | No | — | Highest response ratio `(waiting + burst) / burst`, recomputed at each dispatch |
 
+In Round Robin, a process arriving exactly when a quantum expires queues before
+the process that was just preempted.
+
 Tie-breaking is FCFS arrival order, then input order; equal selection values
 never preempt the running process. Note: Priority (preemptive) can starve
 low-priority processes under a steady stream of higher-priority arrivals — no
@@ -77,7 +88,7 @@ aging is implemented.
 
 ### Choosing an algorithm and processes
 
-- **Quick Input** — set the process count (3–10); representative arrival/burst
+- **Quick Input** — set the process count (3–10); random arrival/burst
   values are generated for you.
 - **Interactive Input** — edit arrival time (AT), burst time (BT), and priority
   (priority column appears only for Priority algorithms) per process. Add/remove

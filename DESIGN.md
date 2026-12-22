@@ -14,6 +14,7 @@ The application combines educational content with an interactive simulator. User
 - Provide a unified simulator for multiple CPU scheduling algorithms.
 - Allow users to experiment with different process configurations.
 - Explain scheduling decisions and their mathematical calculations.
+- Let learners practice scheduling decisions and receive immediate feedback.
 - Present educational information without overwhelming users with unnecessary interface elements.
 
 ### 1.2 Target Audience
@@ -50,6 +51,8 @@ Avoid displaying every available metric or explanation simultaneously when doing
 ### 2.3 Interactive Learning
 
 Users should be able to control simulation execution, inspect individual scheduling steps, and understand why the scheduler makes particular decisions.
+
+Learning is active: users can predict the scheduler's next choice, compare it with the actual decision, and test ideas with prepared cases.
 
 ### 2.4 Consistency
 
@@ -141,6 +144,7 @@ The main content area contains:
 3. Algorithm Characteristics.
 4. Calculation Results.
 5. Mathematical Formulas.
+6. Learning features: decision reasons, case studies, algorithm comparison, and learning goals (Sections 9.6 to 9.10).
 
 The main content area is independently scrollable.
 
@@ -347,7 +351,7 @@ Process IDs should follow a sequential naming convention:
 
 P1, P2, P3, and so on.
 
-Arrival Time and Burst Time are generated randomly using valid values.
+Arrival Time and Burst Time are generated randomly using valid values. A "Randomize again" button replaces every process with new random data while keeping the count.
 
 Burst Time must always be positive.
 
@@ -608,13 +612,13 @@ The standard result columns are:
 
 The table should provide consistent numerical alignment and clear column labels.
 
-Values are calculated from the current process input for the selected algorithm. While only FCFS is implemented, results for other algorithms remain empty.
+Values are calculated from the current process input for the selected algorithm.
 
 On narrow screens, the table must remain usable without forcing the entire application viewport to overflow horizontally.
 
 A dedicated horizontal scrolling region may be used when necessary.
 
-TAT, WT, and RT cells carry a top-side tooltip showing the metric name, its formula, the numeric substitution for that row, and the result. While such a cell is hovered or focused, the input cells used by that calculation are outlined with a primary-colored cell border (no background fill): TAT outlines CT and AT, WT outlines TAT and BT, RT outlines CT, BT, and AT. Average cells carry a bottom-side tooltip with the average formula, the summed substitution over all rows, and the result; hovering an average outlines every cell in its column.
+TAT, WT, and RT cells carry a top-side tooltip showing the metric name, its formula, the numeric substitution for that row, and the result. While such a cell is hovered or focused, the input cells used by that calculation are outlined with a primary-colored cell border (no background fill): TAT outlines CT and AT, WT outlines TAT and BT, RT outlines AT and takes the start time (ST) from the schedule, because ST has no column of its own. Average cells carry a bottom-side tooltip with the average formula, the summed substitution over all rows, and the result; hovering an average outlines every cell in its column.
 
 ### 9.5 Mathematical Formulas
 
@@ -637,8 +641,10 @@ WT = TAT - BT
 **Response Time**
 
 \[
-RT = FirstStartTime - AT
+RT = ST - AT
 \]
+
+ST is the time the process first receives the CPU. Never derive it as `CT - BT`; that only holds for processes that are never preempted.
 
 **Average Turnaround Time**
 
@@ -664,16 +670,43 @@ Formulas should be accompanied by appropriate labels and concise explanations.
 
 The calculation results and formulas should be visually associated without making the page excessively dense.
 
-### 9.6 Content Scope Exclusions
+### 9.6 Decision Reasons
+
+The "Why this process?" section explains the latest decision already visible in the chart: one sentence naming the deciding value, plus a table of every process compared. Decisions are recorded by the scheduling engines themselves, so an explanation can never disagree with the schedule. Round Robin explanations list the queue order.
+
+### 9.7 Prediction Mode
+
+A switch in the playground header, off by default. While it is on:
+
+- Playback stops before every decision with at least two candidates and asks which process gets the CPU.
+- Answers appear as buttons in process order, never in selection order, with the data needed to decide. Round Robin queue positions and HRN ratios are not shown, because working them out is the exercise.
+- For preemptive algorithms, an arrival question is asked before the running slice is drawn, since the slice length would reveal the answer.
+- Play and Next are disabled until the question is answered or skipped. Reset and Previous stay available.
+- Feedback states whether the answer is correct and why, then playback continues.
+- Calculation results, the comparison, and future scenario steps stay hidden until the simulation completes.
+- Completion shows the number of correct predictions and links back to each mistake.
+
+Answers last for the current algorithm and process set only. There are no grades, time limits, or accounts.
+
+### 9.8 Learning Goals
+
+Each algorithm lists what the learner should be able to do afterwards. Round Robin goals follow the course material.
+
+### 9.9 Case Studies
+
+Prepared process sets load an algorithm, processes, and quantum in one click, then show what to observe and a question to think about. They include the Round Robin examples and exercise from the course material. Loading a case asks for confirmation when it would replace processes entered through Interactive Input.
+
+### 9.10 Algorithm Comparison
+
+A collapsible section, closed by default, runs all algorithms on the current processes and lists average TAT, WT, RT, and context switches. The lowest value in each column is marked with an icon and text for assistive technology. Selecting an algorithm opens its simulation.
+
+### 9.11 Content Scope Exclusions
 
 The current application does not require:
 
-- Separate example-question sections.
-- Quizzes or examination features.
-- Algorithm comparison dashboards.
-- Side-by-side comparison of multiple scheduling algorithms.
-
-The interactive input and simulation features already provide an environment for experimenting with scheduling scenarios.
+- Graded quizzes, timed tests, or examinations. Prediction Mode is practice inside the simulation.
+- A separate dashboard page. The comparison stays within the educational content.
+- Several charts animated side by side.
 
 ---
 
@@ -691,11 +724,13 @@ The initial scope includes:
 - Round Robin (RR).
 - Highest Response Ratio Next (HRN).
 
+Round Robin queue rule, following the course material: a process arriving exactly when a quantum expires joins the ready queue before the process that was just preempted.
+
 The application architecture and interface should accommodate additional scheduling algorithms in the future without requiring a fundamentally different simulator layout.
 
 Algorithm-specific information, parameters, and scenarios should adapt to the selected algorithm.
 
-FCFS is the first implemented algorithm. Other algorithms follow the same architecture: a pure scheduling function produces timeline segments, metrics, and playback steps consumed by the same chart and results components.
+All algorithms follow the same architecture: a pure scheduling function produces timeline segments, metrics, and playback steps consumed by the same chart and results components.
 
 ---
 
@@ -887,9 +922,8 @@ The following features are not part of the current product scope:
 - Cloud-based synchronization.
 - Backend-dependent persistence.
 - Multi-user collaboration.
-- Algorithm comparison dashboards.
-- Quizzes and examinations.
-- Separate example-question collections.
+- Separate comparison dashboards.
+- Graded quizzes and examinations.
 - Dark mode.
 - Separate landing page or dashboard.
 
@@ -955,6 +989,10 @@ The design is considered complete when the following conditions are satisfied:
 - [ ] Calculation results include AT, BT, CT, TAT, WT, and RT.
 - [ ] Mathematical formulas are rendered using Temml.
 - [ ] Educational content remains readable and well-organized.
+- [ ] Every scheduling decision can be explained with the values that were compared.
+- [ ] Prediction Mode never reveals an answer before the learner responds.
+- [ ] Case studies demonstrate the effect they describe.
+- [ ] All algorithms can be compared on the same input.
 
 ### Responsive Behavior
 - [ ] The mobile interface uses a single-column layout.
