@@ -1,4 +1,11 @@
-import type { ProcessResult, ProcessRow, SimulationStep, TimelineSegment } from '../types/scheduler'
+import type {
+  ProcessResult,
+  ProcessRow,
+  SchedulingDecision,
+  SimulationStep,
+  TimelineSegment,
+} from '../types/scheduler'
+import { toCandidate } from './decisions'
 
 export interface FcfsResult {
   /** Execution order segments, including IDLE gaps. */
@@ -12,6 +19,8 @@ export interface FcfsResult {
   }
   /** Dispatch-boundary snapshots for playback. */
   steps: SimulationStep[]
+  /** Every selection the scheduler made, in chronological order. */
+  decisions: SchedulingDecision[]
   /** CPU finish time. Equals timeline end; 0 for empty input. */
   makespan: number
 }
@@ -34,6 +43,7 @@ export function runFcfs(processes: readonly ProcessRow[]): FcfsResult {
 
   const timeline: TimelineSegment[] = []
   const steps: SimulationStep[] = []
+  const decisions: SchedulingDecision[] = []
   const resultsById = new Map<string, ProcessResult>()
   const ready: ProcessRow[] = []
 
@@ -65,6 +75,13 @@ export function runFcfs(processes: readonly ProcessRow[]): FcfsResult {
       continue
     }
 
+    decisions.push({
+      time: currentTime,
+      kind: 'dispatch',
+      chosenId: ready[0]!.id,
+      runningId: null,
+      candidates: ready.map((process) => toCandidate(process, currentTime)),
+    })
     const running = ready.shift()!
     const start = currentTime
     const completionTime = start + running.burstTime
@@ -115,6 +132,7 @@ export function runFcfs(processes: readonly ProcessRow[]): FcfsResult {
       responseTime: average(results.map((result) => result.responseTime)),
     },
     steps,
+    decisions,
     makespan,
   }
 }

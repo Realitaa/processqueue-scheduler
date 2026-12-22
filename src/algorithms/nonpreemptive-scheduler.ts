@@ -1,4 +1,11 @@
-import type { ProcessResult, ProcessRow, SimulationStep, TimelineSegment } from '../types/scheduler'
+import type {
+  ProcessResult,
+  ProcessRow,
+  SchedulingDecision,
+  SimulationStep,
+  TimelineSegment,
+} from '../types/scheduler'
+import { toCandidate } from './decisions'
 
 export interface NonpreemptiveScheduleResult {
   /** Execution order segments, including IDLE gaps. */
@@ -12,6 +19,8 @@ export interface NonpreemptiveScheduleResult {
   }
   /** Dispatch-boundary snapshots for playback. */
   steps: SimulationStep[]
+  /** Every selection the scheduler made, in chronological order. */
+  decisions: SchedulingDecision[]
   /** CPU finish time. Equals timeline end; 0 for empty input. */
   makespan: number
 }
@@ -58,6 +67,7 @@ export function runNonpreemptive(
 
   const timeline: TimelineSegment[] = []
   const steps: SimulationStep[] = []
+  const decisions: SchedulingDecision[] = []
   const resultsById = new Map<string, ProcessResult>()
   let ready: ScheduledProcess[] = []
 
@@ -95,6 +105,13 @@ export function runNonpreemptive(
     const ordered = orderReady(ready, currentTime)
     const runningEntry = ordered[0]!
     const running = runningEntry.process
+    decisions.push({
+      time: currentTime,
+      kind: 'dispatch',
+      chosenId: running.id,
+      runningId: null,
+      candidates: ordered.map((entry) => toCandidate(entry.process, currentTime)),
+    })
     ready = ready.filter((entry) => entry !== runningEntry)
     const start = currentTime
     const completionTime = start + running.burstTime
@@ -145,6 +162,7 @@ export function runNonpreemptive(
       responseTime: average(results.map((result) => result.responseTime)),
     },
     steps,
+    decisions,
     makespan,
   }
 }

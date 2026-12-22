@@ -1,4 +1,11 @@
-import type { ProcessResult, ProcessRow, SimulationStep, TimelineSegment } from '../types/scheduler'
+import type {
+  ProcessResult,
+  ProcessRow,
+  SchedulingDecision,
+  SimulationStep,
+  TimelineSegment,
+} from '../types/scheduler'
+import { toCandidate } from './decisions'
 import { compareArrivalThenInput, type ScheduledProcess } from './nonpreemptive-scheduler'
 import type { PreemptiveRun, PreemptiveScheduleResult } from './preemptive-scheduler'
 
@@ -30,6 +37,7 @@ export function runRoundRobin(
   const timeline: TimelineSegment[] = []
   const runs: PreemptiveRun[] = []
   const steps: SimulationStep[] = []
+  const decisions: SchedulingDecision[] = []
   const remainingById = new Map(entries.map((entry) => [entry.process.id, entry.process.burstTime]))
   const firstStartById = new Map<string, number>()
   const completionById = new Map<string, number>()
@@ -65,6 +73,13 @@ export function runRoundRobin(
       continue
     }
 
+    decisions.push({
+      time: currentTime,
+      kind: 'dispatch',
+      chosenId: ready[0]!.process.id,
+      runningId: null,
+      candidates: ready.map((entry) => toCandidate(entry.process, currentTime, remainingById.get(entry.process.id))),
+    })
     const running = ready.shift()!
     const process = running.process
 
@@ -140,6 +155,7 @@ export function runRoundRobin(
       responseTime: average(results.map((result) => result.responseTime)),
     },
     steps,
+    decisions,
     makespan,
   }
 }

@@ -58,3 +58,26 @@ export interface ProcessResult {
   waitingTime: number
   responseTime: number
 }
+
+/** A ready process as the scheduler saw it at a decision moment. */
+export interface DecisionCandidate {
+  id: string
+  label: string
+  arrivalTime: number
+  burstTime: number
+  remainingTime: number
+  priority: number
+  /** (waiting + burst) / burst at the decision time. */
+  responseRatio: number
+}
+
+export interface SchedulingDecision {
+  time: number
+  /** `preemption-check`: an arrival made the scheduler re-evaluate a busy CPU. */
+  kind: 'dispatch' | 'preemption-check'
+  chosenId: string
+  /** Process holding the CPU when a `preemption-check` happened. */
+  runningId: string | null
+  /** Every eligible process in selection order (queue order for Round Robin). */
+  candidates: DecisionCandidate[]
+}

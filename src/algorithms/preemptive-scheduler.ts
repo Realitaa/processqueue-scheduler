@@ -1,4 +1,11 @@
-import type { ProcessResult, ProcessRow, SimulationStep, TimelineSegment } from '../types/scheduler'
+import type {
+  ProcessResult,
+  ProcessRow,
+  SchedulingDecision,
+  SimulationStep,
+  TimelineSegment,
+} from '../types/scheduler'
+import { toCandidate } from './decisions'
 import { compareArrivalThenInput, type ScheduledProcess } from './nonpreemptive-scheduler'
 
 export interface PreemptiveRun {
@@ -24,6 +31,8 @@ export interface PreemptiveScheduleResult {
   }
   /** Dispatch/preemption-boundary snapshots for playback. */
   steps: SimulationStep[]
+  /** Every selection the scheduler made, in chronological order. */
+  decisions: SchedulingDecision[]
   /** CPU finish time. Equals timeline end; 0 for empty input. */
   makespan: number
 }
@@ -63,6 +72,7 @@ export function runPreemptive(
   const timeline: TimelineSegment[] = []
   const runs: PreemptiveRun[] = []
   const steps: SimulationStep[] = []
+  const decisions: SchedulingDecision[] = []
   const remainingById = new Map(entries.map((entry) => [entry.process.id, entry.process.burstTime]))
   const firstStartById = new Map<string, number>()
   const completionById = new Map<string, number>()
@@ -74,6 +84,8 @@ export function runPreemptive(
   let completed = 0
   let running: ScheduledProcess | null = null
   let sliceStart = 0
+  /** The re-dispatch right after a preemption is the same decision, not a new one. */
+  let decisionRecorded = false
 
   function orderReady(list: readonly ScheduledProcess[], time: number): ScheduledProcess[] {
     return [...list].sort(
@@ -91,6 +103,22 @@ export function runPreemptive(
       ready.push(byArrival[arrivalIndex]!)
       arrivalIndex++
     }
+  }
+
+  function recordDecision(
+    kind: SchedulingDecision['kind'],
+    chosen: ScheduledProcess,
+    ordered: readonly ScheduledProcess[],
+  ) {
+    decisions.push({
+      time: currentTime,
+      kind,
+      chosenId: chosen.process.id,
+      runningId: kind === 'preemption-check' ? running!.process.id : null,
+      candidates: ordered.map((entry) =>
+        toCandidate(entry.process, currentTime, remainingById.get(entry.process.id)),
+      ),
+    })
   }
 
   function pushSlice(end: number, remainingAfter: number) {
@@ -123,6 +151,8 @@ export function runPreemptive(
       }
 
       const ordered = orderReady(ready, currentTime)
+      if (!decisionRecorded) recordDecision('dispatch', ordered[0]!, ordered)
+      decisionRecorded = false
       running = ordered[0]!
       ready = ready.filter((entry) => entry !== running)
       sliceStart = currentTime
@@ -164,11 +194,13 @@ export function runPreemptive(
     // better key; ties keep the incumbent running (slice continues).
     const ordered = orderReady([running, ...ready], currentTime)
     const best = ordered[0]!
-    if (
+    const preempts =
       best !== running &&
       keyOf(best, remainingById.get(best.process.id)!, currentTime) <
         keyOf(running, remainingById.get(running.process.id)!, currentTime)
-    ) {
+    recordDecision('preemption-check', preempts ? best : running, ordered)
+    if (preempts) {
+      decisionRecorded = true
       pushSlice(currentTime, remainingAfter)
       steps.push({
         time: currentTime,
@@ -213,6 +245,7 @@ export function runPreemptive(
       responseTime: average(results.map((result) => result.responseTime)),
     },
     steps,
+    decisions,
     makespan,
   }
 }
