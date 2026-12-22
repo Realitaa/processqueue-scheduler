@@ -55,6 +55,10 @@ decision the scheduler makes.
 - **Algorithm comparison** — averages and context switches of all seven
   algorithms on the same input.
 - **Learning goals** — what to take away from each algorithm.
+- **Saved progress** — algorithm, processes, quantum, step position, speed, and
+  language survive a reload (localStorage). Prediction answers are not kept, so a
+  reload with Prediction Mode on starts that run over. "Reset application data"
+  clears everything.
 - **Two input modes** — Quick (random processes from a count) and Interactive (editable
   arrival/burst/priority table, 3–10 processes).
 - **CSV import** — upload a `.csv` file or paste CSV text. Download an
