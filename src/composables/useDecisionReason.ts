@@ -19,7 +19,10 @@ export function useDecisionReason() {
     const lead = !running ? 'dispatch' : running === reason.chosen ? 'keeps' : 'preempts'
     const sentence = [
       t(`decision.lead.${lead}`, { label, running: running?.label ?? '' }),
-      t(`decision.because.${reason.criterion}`, { value: formatNumber(reason.value) }),
+      t(`decision.because.${reason.criterion}`, {
+        value: formatNumber(reason.value),
+        queue: decision.candidates.map((item) => item.label).join(' → '),
+      }),
     ]
     if (reason.type !== 'best') {
       const others = reason.tied.map((item) => item.label).join(', ')

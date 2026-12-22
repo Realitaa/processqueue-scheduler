@@ -7,6 +7,7 @@ export type ComparisonMetric = 'turnaroundTime' | 'waitingTime' | 'responseTime'
 export interface ComparisonRow {
   id: AlgorithmId
   name: string
+  shortName: string
   values: Record<ComparisonMetric, number>
   /** Metrics where no other algorithm scores lower. */
   best: ComparisonMetric[]
@@ -24,11 +25,12 @@ export function compareAlgorithms(
   processes: readonly ProcessRow[],
   timeQuantum: number,
 ): ComparisonRow[] {
-  const rows = ALGORITHMS.map(({ id, name }) => {
+  const rows = ALGORITHMS.map(({ id, name, shortName }) => {
     const result = runSchedule(id, processes, timeQuantum)
     return {
       id,
       name,
+      shortName,
       values: { ...result.averages, contextSwitches: countContextSwitches(result) },
     }
   })

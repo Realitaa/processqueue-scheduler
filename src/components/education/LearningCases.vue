@@ -29,16 +29,21 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+const confirmOpen = ref(false)
+// Kept when the dialog closes: it closes before the action's click handler runs.
 const pendingId = ref<LearningCaseId | null>(null)
 
 function select(id: LearningCaseId) {
-  if (props.confirmReplace) pendingId.value = id
-  else emit('load', id)
+  if (!props.confirmReplace) {
+    emit('load', id)
+    return
+  }
+  pendingId.value = id
+  confirmOpen.value = true
 }
 
 function confirm() {
   if (pendingId.value) emit('load', pendingId.value)
-  pendingId.value = null
 }
 </script>
 
@@ -78,14 +83,7 @@ function confirm() {
       </CardContent>
     </Card>
 
-    <AlertDialog
-      :open="pendingId !== null"
-      @update:open="
-        (open) => {
-          if (!open) pendingId = null
-        }
-      "
-    >
+    <AlertDialog v-model:open="confirmOpen">
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{{ t('cases.confirmTitle') }}</AlertDialogTitle>

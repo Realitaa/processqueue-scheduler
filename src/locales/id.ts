@@ -225,7 +225,7 @@ export default {
       remainingTime: 'karena sisa burst {value}ms adalah yang terpendek.',
       priority: 'karena prioritas {value} adalah yang tertinggi (angka lebih kecil menang).',
       responseRatio: 'karena response ratio {value} adalah yang terbesar.',
-      queuePosition: 'karena berada paling depan di ready queue.',
+      queuePosition: 'karena berada paling depan di ready queue: {queue}.',
     },
     tie: 'Nilainya seri dengan {others}, jadi ditentukan oleh urutan kedatangan, lalu urutan input.',
     keepsTie:

@@ -84,7 +84,10 @@ const priorities = computed(() =>
             >
               <TableCell class="pl-3">
                 <span v-if="row.id === props.algorithmId" class="flex items-center gap-2">
-                  <span class="font-medium">{{ row.name }}</span>
+                  <span class="font-medium"
+                    ><span class="sm:hidden">{{ row.shortName }}</span>
+                    <span class="hidden sm:inline">{{ row.name }}</span></span
+                  >
                   <Badge variant="secondary">{{ t('comparison.current') }}</Badge>
                 </span>
                 <Button
@@ -95,7 +98,8 @@ const priorities = computed(() =>
                   :aria-label="t('comparison.open', { name: row.name })"
                   @click="emit('select', row.id)"
                 >
-                  {{ row.name }}
+                  <span class="sm:hidden">{{ row.shortName }}</span>
+                  <span class="hidden sm:inline">{{ row.name }}</span>
                 </Button>
               </TableCell>
               <TableCell

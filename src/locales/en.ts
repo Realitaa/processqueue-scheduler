@@ -221,7 +221,7 @@ export default {
       remainingTime: 'because its remaining burst of {value}ms is the shortest.',
       priority: 'because priority {value} is the highest (a smaller number wins).',
       responseRatio: 'because its response ratio of {value} is the largest.',
-      queuePosition: 'because it is at the front of the ready queue.',
+      queuePosition: 'because it is at the front of the ready queue: {queue}.',
     },
     tie: 'It ties with {others}, so arrival order decides, then input order.',
     keepsTie: 'It ties with {others}, and a tie never interrupts the running process.',
