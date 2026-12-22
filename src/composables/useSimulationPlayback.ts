@@ -56,13 +56,18 @@ export function useSimulationPlayback(
   const animationDuration = computed(() => BASE_MS / speed.value)
   const queueAnimationDuration = computed(() => QUEUE_MS / speed.value)
 
-  function loadScenario(steps: ChartSimulationStep[], infos: SimulationStep[]) {
+  function loadScenario(
+    steps: ChartSimulationStep[],
+    infos: SimulationStep[],
+    startIndex = 0,
+  ): Promise<void> {
     infoSteps.value = infos
     loadError.value = null
     try {
-      manager.load(steps)
+      return manager.load(steps, startIndex)
     } catch (error) {
       loadError.value = error
+      return Promise.resolve()
     }
   }
 

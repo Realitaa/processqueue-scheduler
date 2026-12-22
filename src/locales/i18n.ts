@@ -3,7 +3,7 @@ import en from './en'
 import id from './id'
 import { DEFAULT_LOCALE, resolveLocale, SUPPORTED_LOCALES } from '.'
 
-function detectInitialLocale() {
+export function detectInitialLocale() {
   if (typeof navigator === 'undefined') {
     return DEFAULT_LOCALE
   }

@@ -11,6 +11,9 @@ import { useSettingsDialog } from '@/composables/useSettingsDialog'
 import { useSchedulerConfiguration } from '@/composables/useSchedulerConfiguration'
 import { useSimulationPlayback } from '@/composables/useSimulationPlayback'
 import { usePredictionMode } from '@/composables/usePredictionMode'
+import { usePersistence } from '@/composables/usePersistence'
+import { detectInitialLocale } from '@/locales/i18n'
+import type { LocaleCode } from '@/locales'
 import { runSchedule } from '@/algorithms'
 import { findMatchingCase, getLearningCase, type LearningCaseId } from '@/data/learningCases'
 import { buildChartScenario, type ChartScenario } from '@/lib/chart-scenario'
@@ -18,7 +21,7 @@ import { compareAlgorithms } from '@/lib/comparison'
 import { buildDecisionPoints, latestDecision } from '@/lib/prediction'
 import type { GanttChartExpose } from '@/types/gantt'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const breakpoints = useBreakpoints(breakpointsTailwind)
 const isMobile = breakpoints.smaller('lg')
 const settings = useSettingsDialog()
@@ -126,6 +129,35 @@ const averages = computed(
 const isBusy = computed(() => playback.manager.status.value === 'busy')
 const hasChartError = computed(() => playback.loadError.value !== null)
 
+const persistence = usePersistence()
+const saved = persistence.read()
+
+if (saved.algorithmId) config.setAlgorithm(saved.algorithmId)
+if (saved.inputMode) config.setInputMode(saved.inputMode)
+if (saved.processes) config.replaceProcesses(saved.processes)
+if (saved.timeQuantum) config.setTimeQuantum(saved.timeQuantum)
+if (saved.speed) playback.setSpeed(saved.speed)
+if (saved.locale) locale.value = saved.locale
+if (saved.predictionEnabled) prediction.setEnabled(true)
+
+// Prediction answers are not saved, so a run with the mode on starts over.
+let restoreStep = saved.predictionEnabled ? 0 : (saved.stepIndex ?? 0)
+
+persistence.persist(() =>
+  playback.manager.status.value === 'busy'
+    ? null
+    : {
+        algorithmId: config.algorithmId.value,
+        inputMode: config.inputMode.value,
+        processes: config.processes.value,
+        timeQuantum: config.timeQuantum.value,
+        stepIndex: playback.stepIndex.value,
+        speed: playback.speed.value,
+        locale: locale.value as LocaleCode,
+        predictionEnabled: prediction.view.value.enabled,
+      },
+)
+
 let loadSequence = 0
 
 watch(
@@ -134,7 +166,14 @@ watch(
     const sequence = ++loadSequence
     await nextTick()
     if (sequence !== loadSequence) return
-    playback.loadScenario(chartScenario.value.steps, chartScenario.value.infoSteps)
+    const startIndex = restoreStep
+    restoreStep = 0
+    await playback.loadScenario(
+      chartScenario.value.steps,
+      chartScenario.value.infoSteps,
+      startIndex,
+    )
+    persistence.start()
   },
   { deep: true, immediate: true },
 )
@@ -142,6 +181,9 @@ watch(
 async function handleReset() {
   config.resetConfiguration()
   prediction.setEnabled(false)
+  playback.setSpeed(1)
+  locale.value = detectInitialLocale()
+  persistence.clear()
   await nextTick()
   playback.loadScenario(chartScenario.value.steps, chartScenario.value.infoSteps)
 }

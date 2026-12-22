@@ -279,7 +279,8 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
     return task
   }
 
-  function load(input: ChartSimulationStep[]): void {
+  /** Loads new steps and shows the chart as it is after `startIndex` of them. */
+  function load(input: ChartSimulationStep[], startIndex = 0): Promise<void> {
     const ids = new Set<string>()
     for (const step of input) {
       if (!step.id || ids.has(step.id))
@@ -287,7 +288,7 @@ export function useAlgorithmManager(chart: () => GanttChartExpose | null) {
       ids.add(step.id)
     }
     steps.value = input.map(copyStep)
-    void replace(0).catch((error: unknown) => {
+    return replace(Math.min(startIndex, input.length)).catch((error: unknown) => {
       console.error('Failed to reset simulation chart:', error)
     })
   }
