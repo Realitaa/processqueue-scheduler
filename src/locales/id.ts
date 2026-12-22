@@ -43,7 +43,8 @@ export default {
     rangeHint: 'Rentang yang diizinkan: {min}–{max} proses.',
     limitHint: 'Batas proses untuk mode input ini sudah tercapai.',
     summary:
-      'Proses dibuat dengan ID berurutan serta waktu kedatangan dan waktu burst yang representatif.',
+      'Proses mendapat ID berurutan dengan waktu kedatangan, waktu burst, dan prioritas acak.',
+    randomize: 'Acak ulang',
   },
   interactiveInput: {
     title: 'Tabel proses',
@@ -165,7 +166,8 @@ export default {
     prosTitle: 'Kelebihan',
     consTitle: 'Kekurangan',
     resultsTitle: 'Hasil perhitungan',
-    resultsDescription: 'Metrik representatif untuk algoritma terpilih.',
+    resultsDescription:
+      'Dihitung dari proses Anda saat ini. Arahkan kursor atau fokus ke sebuah nilai untuk melihat rumusnya.',
     resultsPlaceholderNote: 'Nilai dihitung dari input proses saat ini.',
     average: 'Rata-rata',
     table: {
@@ -185,7 +187,8 @@ export default {
       waiting: 'Waiting Time',
       waitingDescription: 'Waktu yang dihabiskan menunggu di antrian siap.',
       response: 'Response Time',
-      responseDescription: 'Jeda antara kedatangan dan alokasi CPU pertama.',
+      responseDescription:
+        'Jeda antara kedatangan dan alokasi CPU pertama. ST adalah waktu proses pertama kali mulai dieksekusi.',
       averageTurnaround: 'Rata-rata Turnaround Time',
       averageTurnaroundDescription: 'Rata-rata turnaround time seluruh proses.',
       averageWaiting: 'Rata-rata Waiting Time',
@@ -204,7 +207,7 @@ export default {
     indonesian: 'Bahasa Indonesia',
     dataTitle: 'Data aplikasi',
     dataDescription:
-      'Atur ulang konfigurasi playground saat ini. Penjadwalan belum terhubung, sehingga hanya status antarmuka yang diatur ulang.',
+      'Atur ulang konfigurasi playground saat ini. Algoritma, proses, dan simulasi kembali ke nilai awal.',
     resetAction: 'Atur ulang data aplikasi',
     resetTitle: 'Atur ulang data aplikasi?',
     resetDescription:
@@ -212,7 +215,7 @@ export default {
     resetConfirm: 'Atur ulang',
     aboutTitle: 'Tentang',
     aboutDescription:
-      'ProcessQueue Scheduler adalah playground edukasi penjadwalan CPU. Perhitungan penjadwalan dan penyimpanan data belum termasuk dalam pratinjau ini.',
+      'ProcessQueue Scheduler adalah playground edukasi penjadwalan CPU. Amati keputusan tiap algoritma langkah demi langkah dan periksa perhitungan di baliknya.',
     version: 'Versi {version}',
   },
   algorithms: {
@@ -303,7 +306,7 @@ export default {
       'round-robin': {
         scenario: 'Setiap proses memperoleh CPU paling lama satu time quantum per giliran.',
         explanation:
-          'Round Robin memakai antrian siap melingkar. Penjadwal menjalankan proses di depan antrian selama satu time quantum, lalu memindahkannya ke belakang bila masih membutuhkan waktu. Pemilihan quantum menyeimbangkan responsivitas dan overhead context switch.',
+          'Round Robin memakai antrian siap melingkar. Penjadwal menjalankan proses di depan antrian selama satu time quantum, lalu memindahkannya ke belakang bila masih membutuhkan waktu. Proses yang tiba tepat saat quantum habis masuk antrean sebelum proses yang baru dihentikan. Pemilihan quantum menyeimbangkan responsivitas dan overhead context switch.',
         advantages: [
           'Pembagian CPU adil untuk setiap proses',
           'Waktu respons sangat baik untuk beban interaktif',

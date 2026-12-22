@@ -22,6 +22,7 @@ const emit = defineEmits<{
   (event: 'update:inputMode', value: InputMode): void
   (event: 'update:processCount', value: number): void
   (event: 'update:timeQuantum', value: number): void
+  (event: 'randomizeProcesses'): void
   (event: 'addProcess'): void
   (event: 'removeProcess', id: string): void
   (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
@@ -65,6 +66,7 @@ const { t } = useI18n()
           @update:input-mode="emit('update:inputMode', $event)"
           @update:process-count="emit('update:processCount', $event)"
           @update:time-quantum="emit('update:timeQuantum', $event)"
+          @randomize-processes="emit('randomizeProcesses')"
           @add-process="emit('addProcess')"
           @remove-process="emit('removeProcess', $event)"
           @update-process="(id, patch) => emit('updateProcess', id, patch)"

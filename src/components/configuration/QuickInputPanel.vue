@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Minus, Plus } from '@lucide/vue'
+import { Minus, Plus, Shuffle } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
@@ -13,6 +13,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'update:count', value: number): void
+  (event: 'randomize'): void
 }>()
 
 const { t } = useI18n()
@@ -71,6 +72,15 @@ function setCount(value: number | string) {
         </Button>
       </InputGroupAddon>
     </InputGroup>
+
+    <Button
+      variant="outline"
+      class="border-primary/40 bg-primary/5 hover:bg-primary/10 w-full"
+      @click="emit('randomize')"
+    >
+      <Shuffle data-icon="inline-start" />
+      {{ t('quickInput.randomize') }}
+    </Button>
 
     <p class="text-muted-foreground text-xs">
       {{ t('quickInput.rangeHint', { min: PROCESS_COUNT_MIN, max: PROCESS_COUNT_MAX }) }}

@@ -41,8 +41,8 @@ export default {
     increase: 'Add one process',
     rangeHint: 'Allowed range: {min}–{max} processes.',
     limitHint: 'Process limit reached for this input mode.',
-    summary:
-      'Processes are generated with sequential IDs and representative arrival and burst times.',
+    summary: 'Processes get sequential IDs with random arrival times, burst times, and priorities.',
+    randomize: 'Randomize again',
   },
   interactiveInput: {
     title: 'Process table',
@@ -162,7 +162,8 @@ export default {
     prosTitle: 'Advantages',
     consTitle: 'Disadvantages',
     resultsTitle: 'Calculation results',
-    resultsDescription: 'Representative metrics for the selected algorithm.',
+    resultsDescription:
+      'Calculated from your current processes. Hover or focus a value to see its formula.',
     resultsPlaceholderNote: 'Values are calculated from the current process input.',
     average: 'Average',
     table: {
@@ -182,7 +183,8 @@ export default {
       waiting: 'Waiting Time',
       waitingDescription: 'Time spent waiting in the ready queue.',
       response: 'Response Time',
-      responseDescription: 'Delay between arrival and the first CPU allocation.',
+      responseDescription:
+        'Delay between arrival and the first CPU allocation. ST is the time the process first starts running.',
       averageTurnaround: 'Average Turnaround Time',
       averageTurnaroundDescription: 'Mean turnaround time across all processes.',
       averageWaiting: 'Average Waiting Time',
@@ -200,8 +202,7 @@ export default {
     english: 'English',
     indonesian: 'Bahasa Indonesia',
     dataTitle: 'Application data',
-    dataDescription:
-      'Reset the current playground configuration. Scheduling is not connected yet, so only interface state is reset.',
+    dataDescription: 'Reset the algorithm, processes, and simulation to their defaults.',
     resetAction: 'Reset application data',
     resetTitle: 'Reset application data?',
     resetDescription:
@@ -209,7 +210,7 @@ export default {
     resetConfirm: 'Reset data',
     aboutTitle: 'About',
     aboutDescription:
-      'ProcessQueue Scheduler is an educational CPU scheduling playground. Scheduling calculations and persistence are not part of this preview.',
+      'ProcessQueue Scheduler is an educational CPU scheduling playground. Watch each algorithm decide, step by step, and check the calculations behind it.',
     version: 'Version {version}',
   },
   algorithms: {
@@ -300,7 +301,7 @@ export default {
       'round-robin': {
         scenario: 'Every process receives the CPU for at most one time quantum per turn.',
         explanation:
-          'Round Robin keeps a circular ready queue. The scheduler dispatches the process at the front, runs it for the time quantum, then moves it to the back if it still needs more time. Choosing the quantum trades responsiveness against context-switch overhead.',
+          'Round Robin keeps a circular ready queue. The scheduler dispatches the process at the front, runs it for the time quantum, then moves it to the back if it still needs more time. A process arriving exactly when the quantum expires joins the queue before the process that was just preempted. Choosing the quantum trades responsiveness against context-switch overhead.',
         advantages: [
           'Fair CPU share for every process',
           'Excellent response time for interactive workloads',

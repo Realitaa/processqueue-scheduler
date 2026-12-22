@@ -23,6 +23,7 @@ const emit = defineEmits<{
   (event: 'update:inputMode', value: InputMode): void
   (event: 'update:processCount', value: number): void
   (event: 'update:timeQuantum', value: number): void
+  (event: 'randomizeProcesses'): void
   (event: 'addProcess'): void
   (event: 'removeProcess', id: string): void
   (event: 'updateProcess', id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label'>>): void
@@ -80,6 +81,7 @@ const algorithm = () => getAlgorithm(props.algorithmId)
             :can-increase="props.canAddProcess"
             :can-decrease="props.canRemoveProcess"
             @update:count="emit('update:processCount', $event)"
+            @randomize="emit('randomizeProcesses')"
           />
         </TabsContent>
 

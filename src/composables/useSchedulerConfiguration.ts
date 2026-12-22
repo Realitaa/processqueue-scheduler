@@ -17,18 +17,33 @@ function cloneProcesses(source: ProcessRow[]): ProcessRow[] {
   return source.map((process) => ({ ...process }))
 }
 
-let nextProcessNumber = processes.value.length + 1
+function randomInt(min: number, max: number) {
+  return min + Math.floor(Math.random() * (max - min + 1))
+}
 
-function createProcess(index: number): ProcessRow {
-  const number = index + 1
+/** Highest number in use plus one, so ids and labels stay unique after removals. */
+function nextProcessNumber(rows: readonly ProcessRow[]) {
+  return rows.reduce((max, row) => Math.max(max, Number(/\d+$/.exec(row.id)?.[0] ?? 0)), 0) + 1
+}
+
+/** Random valid process arriving at or shortly after the latest existing arrival. */
+function createProcess(rows: readonly ProcessRow[]): ProcessRow {
+  const number = nextProcessNumber(rows)
+  const latestArrival = rows.reduce((max, row) => Math.max(max, row.arrivalTime), 0)
 
   return {
     id: `p${number}`,
     label: `P${number}`,
-    arrivalTime: index === 0 ? 0 : index,
-    burstTime: 2 + ((index * 3) % 7),
-    priority: 1 + (index % 4),
+    arrivalTime: rows.length === 0 ? 0 : latestArrival + randomInt(0, 3),
+    burstTime: randomInt(1, 9),
+    priority: randomInt(1, 5),
   }
+}
+
+function appendProcesses(rows: readonly ProcessRow[], target: number): ProcessRow[] {
+  const next = [...rows]
+  while (next.length < target) next.push(createProcess(next))
+  return next
 }
 
 function resizeProcesses(target: number) {
@@ -43,13 +58,12 @@ function resizeProcesses(target: number) {
     return
   }
 
-  const additions: ProcessRow[] = []
+  processes.value = appendProcesses(processes.value, clamped)
+}
 
-  for (let index = processes.value.length; index < clamped; index++) {
-    additions.push(createProcess(index))
-  }
-
-  processes.value = [...processes.value, ...additions]
+/** Replaces every process with fresh random data, keeping the count. */
+function randomizeProcesses() {
+  processes.value = appendProcesses([], processes.value.length)
 }
 
 const algorithm = computed(() => getAlgorithm(algorithmId.value))
@@ -87,12 +101,7 @@ function addProcess() {
     return
   }
 
-  const count = processes.value.length
-  const process = createProcess(count)
-  process.label = `P${nextProcessNumber}`
-
-  nextProcessNumber += 1
-  processes.value = [...processes.value, process]
+  processes.value = appendProcesses(processes.value, processes.value.length + 1)
 }
 
 function removeProcess(id: string) {
@@ -111,7 +120,6 @@ function updateProcess(id: string, patch: Partial<Omit<ProcessRow, 'id' | 'label
 
 function replaceProcesses(rows: ProcessRow[]) {
   processes.value = rows.map((process) => ({ ...process }))
-  nextProcessNumber = rows.length + 1
 }
 
 function setTimeQuantum(value: number) {
@@ -123,7 +131,6 @@ function resetConfiguration() {
   inputMode.value = 'quick'
   processes.value = cloneProcesses(MOCK_PROCESSES)
   timeQuantum.value = DEFAULT_TIME_QUANTUM
-  nextProcessNumber = processes.value.length + 1
 }
 
 export function useSchedulerConfiguration() {
@@ -144,6 +151,7 @@ export function useSchedulerConfiguration() {
     removeProcess,
     updateProcess,
     replaceProcesses,
+    randomizeProcesses,
     setTimeQuantum,
     resetConfiguration,
   }
